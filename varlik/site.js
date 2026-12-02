@@ -511,46 +511,49 @@ function ciz() {
   }));
 }
 const dosya = $('#dosya'), kesif = $('#kesif');
-/* ---------- keşif formu ayarları: adresler netleşince yalnız burası değişir ---------- */
+/* ---------- keşif formu ayarları: alıcı değişince yalnız "alici" satırı değişir ---------- */
 const AYAR = {
-  /* Form gönderim adresi (ileride bağlanacak servis, ör. Natro'daki gönderim betiği). Boşken talep ziyaretçinin e-posta uygulamasıyla gönderilir. */
-  gonderimAdresi: '',
-  /* Marka bazında talep alıcısı. Birden çok marka seçilirse adreslerin hepsine gider. */
-  alici: { genel: 'info@lagomata.com', projects: 'info@lagomata.com', marble: 'info@lagomata.com', concept: 'info@lagomata.com', energy: 'info@lagomata.com' }
+  /* Talebin düşeceği adres; ekranda hiçbir yerde görünmez. Base64 yazılır: yeni adres için tarayıcı konsolunda btoa('adres@alan.com') sonucunu buraya koyun.
+     FormSubmit ilk talepte adrese bir etkinleştirme e-postası yollar; onaylandıktan sonra verdiği gizli kod da doğrudan bu satıra yazılabilir. */
+  alici: 'bWVyaGFiYUB2ZWx2ZWxla3JlYXRpZi5jb20=',
+  servis: 'https://formsubmit.co/ajax/',
+  tel: '0545 461 89 91', telUri: 'tel:+905454618991', wa: 'https://wa.me/905454618991'
 };
-if (AYAR.gonderimAdresi) { $('#kesif-gonder').textContent = 'Keşif iste'; $('#kesif-yol').hidden = true; }
-$$('.kesif-adres').forEach(a => { a.href = 'mailto:' + AYAR.alici.genel; a.textContent = AYAR.alici.genel; });
+const aliciAdres = () => /^[a-f0-9]{20,}$/i.test(AYAR.alici) ? AYAR.alici : atob(AYAR.alici);
 let talep = null;
 function dosyaAc(kesifMi, isSec) {
   if (proje.sehir && !kesif.elements.sehir.value) kesif.elements.sehir.value = proje.sehir;
   $$('[name=is]', kesif).forEach(x => { if (liste.some(y => y.d === x.value) || (kesifMi && simdi === x.value) || isSec === x.value) x.checked = true; }); ciz(); $('#dosya-durum').textContent = ''; $('#kesif-hata').textContent = ''; kesif.hidden = false; $('#kesif-son').hidden = true; $('#baski-tarih').textContent = tarihYaz(new Date()); if (!dosya.open) dosya.showModal(); dosya.scrollTop = 0; if (kesifMi) { kesif.scrollIntoView({ block: 'start' }); kesif.elements.ad.focus({ preventScroll: true }); } }
-function kesifSon(bas, metin, yedek) { $('#kesif-son-bas').textContent = bas; $('#kesif-son-metin').textContent = metin; $('#kesif-son-yedek').hidden = !yedek; $('#kesif-kopya').hidden = !yedek; kesif.hidden = true; const s = $('#kesif-son'); s.hidden = false; s.focus(); s.scrollIntoView({ block: 'nearest' }); }
+function kesifSon() { kesif.hidden = true; const s = $('#kesif-son'); s.hidden = false; s.focus(); s.scrollIntoView({ block: 'nearest' }); }
+function kesifHata() {
+  const h = $('#kesif-hata'), t = document.createElement('a'), w = document.createElement('a');
+  t.href = AYAR.telUri; t.textContent = AYAR.tel + '’i'; w.href = AYAR.wa; w.target = '_blank'; w.rel = 'noopener'; w.textContent = 'WhatsApp’tan';
+  h.textContent = ''; h.append('Gönderilemedi. Lütfen ', t, ' arayın ya da ', w, ' yazın.');
+}
 kesif.addEventListener('submit', e => {
   e.preventDefault();
-  if (kesif.elements.web.value) return; /* gizli alanı yalnız otomatik programlar doldurur */
+  if (kesif.elements._honey.value) return; /* gizli alanı yalnız otomatik programlar doldurur */
   const g = [['ad', 'adınızı'], ['tel', 'telefonunuzu'], ['sehir', 'projenin şehrini']], eksik = [];
   g.forEach(([n, m]) => { const a = kesif.elements[n], v = a.value.trim(), bozuk = n === 'tel' ? v.replace(/[^0-9]/g, '').length < 10 : v.length < 2; a.setAttribute('aria-invalid', bozuk); if (bozuk) eksik.push([a, m]); });
   if (eksik.length) { $('#kesif-hata').textContent = eksik.length === 1 && eksik[0][0].name === 'tel' && eksik[0][0].value.trim() ? 'Telefon numarasını eksiksiz yazın.' : 'Lütfen ' + eksik.map(x => x[1]).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' yazın.'; eksik[0][0].focus(); return; }
   const onay = kesif.elements.kvkk; onay.setAttribute('aria-invalid', !onay.checked);
-  if (!onay.checked) { $('#kesif-hata').textContent = 'Göndermek için onay kutusunu işaretleyin.'; onay.focus(); return; }
+  if (!onay.checked) { $('#kesif-hata').textContent = 'Göndermek için KVKK onay kutusunu işaretleyin.'; onay.focus(); return; }
   $('#kesif-hata').textContent = '';
-  const secilen = [...kesif.querySelectorAll('[name=is]:checked')].map(x => x.value), is = secilen.map(x => D[x] ? D[x].ad : x).join(', '), n = $('#dosya-not').value.trim(), pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '), sec = Object.keys(D).flatMap(d => liste.filter(x => x.d === d).map(x => `- ${D[d].ad}: ${x.m}`)), al = v => kesif.elements[v].value.trim();
-  const alicilar = [...new Set((secilen.length ? secilen : ['genel']).map(k => AYAR.alici[k] || AYAR.alici.genel))];
-  const metin = `Ad: ${al('ad')}\nTelefon: ${al('tel')}\nŞehir: ${al('sehir')}` + (is ? `\nİş: ${is}` : '') + (pr ? `\nProje: ${pr}` : '') + (sec.length ? `\n\nProje dosyam:\n${sec.join('\n')}` : '') + (n ? `\n\nNot: ${n}` : '') + '\n\nAydınlatma onayı: verildi.';
-  talep = { alicilar, konu: 'Keşif isteği: ' + al('ad') + ', ' + al('sehir'), metin };
-  if (AYAR.gonderimAdresi) {
-    const d = $('#kesif-gonder'); d.disabled = true; d.textContent = 'Gönderiliyor';
-    fetch(AYAR.gonderimAdresi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: al('ad'), telefon: al('tel'), sehir: al('sehir'), isler: secilen, proje: pr, dosya: sec, not: n, onay: true, alicilar, sayfa: location.pathname }) })
-      .then(c => { if (!c.ok) throw new Error(c.status); kesifSon('Talebiniz bize ulaştı.', 'Teşekkür ederiz.', false); })
-      .catch(() => { $('#kesif-hata').textContent = 'Talebiniz gönderilemedi. Lütfen yeniden deneyin.'; })
-      .finally(() => { d.disabled = false; d.textContent = 'Keşif iste'; });
-    return;
-  }
-  const posta = document.createElement('a'); posta.href = 'mailto:' + alicilar.join(',') + '?subject=' + encodeURIComponent(talep.konu) + '&body=' + encodeURIComponent(metin); posta.click();
-  kesifSon('Son adım', 'E-posta uygulamanız açıldı; gönder’e bastığınızda talebiniz bize ulaşır.', true);
+  const secilen = [...kesif.querySelectorAll('[name=is]:checked')].map(x => x.value), is = secilen.map(x => D[x] ? D[x].ad : x).join(', '), n = $('#dosya-not').value.trim(), pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '), sec = Object.keys(D).flatMap(d => liste.filter(x => x.d === d).map(x => `${D[d].ad}: ${x.m}`)), al = v => kesif.elements[v].value.trim();
+  talep = {
+    _subject: 'Lagomata talep: ' + (is || 'Genel'), _template: 'table', _captcha: 'false', _honey: '',
+    'Ad': al('ad'), 'Telefon': al('tel'), 'Şehir': al('sehir'), 'İstenen iş': is || 'Belirtilmedi',
+    'Proje': pr || '-', 'Proje dosyası': sec.length ? sec.join(' | ') : 'Boş', 'Not': n || '-',
+    'KVKK aydınlatma': 'Okudu, onayladı', 'Sayfa': location.origin + location.pathname, 'Tarih': new Date().toLocaleString('tr-TR')
+  };
+  const d = $('#kesif-gonder'); d.disabled = true; d.textContent = 'Gönderiliyor';
+  fetch(AYAR.servis + aliciAdres(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(talep) })
+    .then(c => c.ok ? c.json() : Promise.reject(c.status))
+    .then(c => { if (!(c && (c.success === true || c.success === 'true'))) throw new Error('red'); kesif.reset(); kesifSon(); })
+    .catch(kesifHata)
+    .finally(() => { d.disabled = false; d.textContent = 'Gönder'; });
 });
-$('#kesif-geri').addEventListener('click', () => { $('#kesif-son').hidden = true; kesif.hidden = false; kesif.elements.ad.focus(); });
-$('#kesif-kopya').addEventListener('click', async () => { if (!talep) return; const m = `Kime: ${talep.alicilar.join(', ')}\nKonu: ${talep.konu}\n\n${talep.metin}`; $('#dosya-durum').textContent = await kopyala(m) ? 'Talebiniz kopyalandı. E-postanıza yapıştırıp gönderebilirsiniz.' : 'Kopyalanamadı. Bilgilerinizi e-postanıza elle yazabilirsiniz.'; });
+$('#kesif-geri').addEventListener('click', () => dosya.close());
 async function kopyala(m) { try { await navigator.clipboard.writeText(m); return true; } catch (e) { const t = document.createElement('textarea'); t.value = m; dosya.append(t); t.select(); const o = document.execCommand('copy'); t.remove(); return o; } }
 $('#dosya-bosalt').addEventListener('click', () => { if (!liste.length) return; liste = []; Object.keys(istek).forEach(k => delete istek[k]); proje = {}; depoKoy('lagom-proje', '{}'); sakla(); ciz(); masaTas(); if (simdi === 'concept') istekCiz(); $('#dosya-durum').textContent = 'Dosyanız boşaltıldı.'; });
 addEventListener('storage', e => { if (e.key !== 'lagom-dosya') return; try { const o = JSON.parse(e.newValue || '[]'); if (Array.isArray(o)) { liste = o.filter(x => x && D[x.d] && typeof x.m === 'string'); ciz(); } } catch (x) { /* bozuk kayıt yok sayılır */ } });
