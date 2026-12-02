@@ -418,7 +418,7 @@ function mekanSec(m) {
   MEKAN[m].n.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nokta'; b.setAttribute('aria-label', n[2]); b.addEventListener('click', () => kararSec(i)); noktalar.append(b); });
   kararSec(0); noktaYeri(); istekCiz();
 }
-function istekCiz() { const s = istek[mekan] || []; $$('.nokta', noktalar).forEach((b, i) => b.classList.toggle('secti', s.includes(i))); const v = s.includes(karar); $('#c-iste').setAttribute('aria-pressed', v); $('#c-iste').textContent = v ? 'Seçtiniz, kaldırmak için dokunun' : 'Benim mekânımda da olsun'; }
+function istekCiz() { const s = istek[mekan] || []; $$('.nokta', noktalar).forEach((b, i) => b.classList.toggle('secti', s.includes(i))); const v = s.includes(karar); $('#c-iste').setAttribute('aria-pressed', v); $('#c-iste').textContent = v ? 'Bu detayı seçtiniz, kaldırmak için dokunun' : 'Bu detay benim mekânımda da olsun'; $('#c-mekan-ekle').textContent = s.length ? 'Seçtiğiniz detaylar dosyanızda' : 'Mekânın tamamını dosyama ekle'; }
 $('#c-iste').addEventListener('click', () => { const s = istek[mekan] = istek[mekan] || [], i = s.indexOf(karar); i < 0 ? s.push(karar) : s.splice(i, 1); if (s.length) mekanYaz(); else { cikar('mekan-' + mekan, true); ciz(); bildir('Seçimi kaldırdınız.'); } istekCiz(); });
 function mekanAc(im) { $$('img', sahne).forEach(x => { const a = x.classList.contains('acik'); x.classList.toggle('onceki', a && x !== im); x.classList.remove('acik'); }); void im.offsetWidth; im.classList.add('acik'); noktaYeri(); }
 function kararSec(i) { karar = i; const n = MEKAN[mekan].n[i]; $$('.nokta', noktalar).forEach((b, x) => b.setAttribute('aria-pressed', x === i)); $('#c-karar').innerHTML = `<b>${n[2]}</b>${n[3]}`; istekCiz(); sahne.style.setProperty('--nx', (parseFloat($$('.nokta', noktalar)[i].style.left) || sahne.clientWidth / 2) + 'px'); sahne.style.setProperty('--ny', (parseFloat($$('.nokta', noktalar)[i].style.top) || sahne.clientHeight / 2) + 'px'); }
@@ -457,7 +457,8 @@ $('#c-tas-ekle').addEventListener('click', () => { const t = TAS.find(x => x.k =
 barSec(barTas);
 
 /* ---------- energy: iskân takvimi (onaylı yol haritasındaki örnek gün sayıları) ---------- */
-const ADIM = [[270, 'Dağıtım şirketi başvurusu'], [180, 'Onaylar'], [90, 'Çatıda kurulum'], [30, 'Kabul'], [15, 'Enerji kimlik belgesi'], [0, 'İskân']];
+/* Her adımın üstündeki etiket, sayfadaki "Nasıl ilerliyoruz?" şeridinin aşamasıdır (03 İzin, 04 Kurulum, 05 Kabul); son iki adım binanın kendi belgeleridir. */
+const ADIM = [[270, 'Dağıtım şirketi başvurusu', '03 İzin'], [180, 'Onaylar', '03 İzin'], [90, 'Çatıda kurulum', '04 Kurulum'], [30, 'Sistemin kabulü', '05 Kabul'], [15, 'Enerji kimlik belgesi', 'Bina'], [0, 'İskân', 'Bina']];
 const GUN = 864e5, iskan = $('#iskan');
 const gunBasi = t => new Date(t.getFullYear(), t.getMonth(), t.getDate());
 const iso = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
@@ -467,16 +468,17 @@ let takvimOzet = '';
 function takvim() {
   const [y, a, g] = iskan.value.split('-').map(Number); if (!y || !a || !g) return; const hedef = new Date(y, a - 1, g), kalan = Math.round((hedef - bugun) / GUN); if (kalan < 1 || kalan > 1825) return;
   const l = $('#e-adim'); l.innerHTML = '';
-  ADIM.forEach(([n, ad], i) => {
+  ADIM.forEach(([n, ad, evre], i) => {
     const t = ekGun(hedef, -n), gecti = t < bugun, li = document.createElement('li'); if (i === 0) li.className = gecti ? 'dikkat' : 'sirada'; else if (gecti) li.className = 'gecti';
-    li.innerHTML = `<time datetime="${iso(t)}">${tarihYaz(t)}</time>${ad}${gecti ? '<em>Örnek takvimde günü geçti</em>' : ''}`; l.append(li);
+    li.innerHTML = `<small class="e-evre">${evre}</small><time datetime="${iso(t)}">${tarihYaz(t)}</time>${ad}${gecti ? '<em>Örnek takvimde günü geçti</em>' : ''}`; l.append(li);
   });
   const ilk = ekGun(hedef, -270), f = Math.round((ilk - bugun) / GUN);
   /* "En geç ... gün içinde": sayı, başvurunun başlaması gereken son güne kalan gündür. */
   const yaz3 = (u, b, y) => { $('#e-gunust').textContent = u; $('#e-gun').textContent = b; $('#e-gunyazi').textContent = y; };
   if (f > 0) yaz3('En geç', f, 'gün içinde dağıtım şirketi başvurusunu başlatmalısınız.');
-  else if (f === 0) yaz3('Örnek takvime göre', 'Bugün', 'dağıtım şirketi başvurusunu başlatmalısınız.');
+  else if (f === 0) yaz3('', 'Bugün', 'dağıtım şirketi başvurusunu başlatmalısınız.');
   else yaz3('İskâna', kalan, 'gün var. Örnek takvimde başvuru günü geçti; başvuru yapılmadıysa takvimi birlikte yeniden kuralım.');
+  $('#e-once').textContent = f >= 0 ? 'Başvurudan önce keşif ve proje gerekir; bizi bu tarihten önce arayın.' : 'Başvurudan önce keşif ve proje gerekir; takvimi kurmak için bizi hemen arayın.';
   $('#e-ilk').textContent = f >= 0 ? `Örnek takvime göre başvuru için son gün: ${tarihYaz(ilk).replace(/ /g, " ")}.` : 'Örnek takvimde başvuru günü geçti. Başvuru yapılmadıysa takvim yeniden kurulur.';
   takvimOzet = `İskân hedefi ${tarihYaz(hedef)}; başvuru için son gün (örnek takvim) ${tarihYaz(ilk)}`;
 }
@@ -549,14 +551,14 @@ kesif.addEventListener('submit', e => {
   g.forEach(([n, m]) => { const a = kesif.elements[n], v = a.value.trim(), bozuk = n === 'tel' ? v.replace(/[^0-9]/g, '').length < 10 : v.length < 2; a.setAttribute('aria-invalid', bozuk); if (bozuk) eksik.push([a, m]); });
   if (eksik.length) { $('#kesif-hata').textContent = eksik.length === 1 && eksik[0][0].name === 'tel' && eksik[0][0].value.trim() ? 'Telefon numarasını eksiksiz yazın.' : 'Lütfen ' + eksik.map(x => x[1]).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' yazın.'; eksik[0][0].focus(); return; }
   const onay = kesif.elements.kvkk; onay.setAttribute('aria-invalid', !onay.checked);
-  if (!onay.checked) { $('#kesif-hata').textContent = 'Göndermek için KVKK onay kutusunu işaretleyin.'; onay.focus(); return; }
+  if (!onay.checked) { $('#kesif-hata').textContent = 'Göndermek için KVKK Aydınlatma Metni’ni okuduğunuzu işaretleyin.'; onay.focus(); return; }
   $('#kesif-hata').textContent = '';
   const secilen = [...kesif.querySelectorAll('[name=is]:checked')].map(x => x.value), is = secilen.map(x => D[x] ? D[x].ad : x).join(', '), n = $('#dosya-not').value.trim(), pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '), sec = Object.keys(D).flatMap(d => liste.filter(x => x.d === d).map(x => `${D[d].ad}: ${x.m}`)), al = v => kesif.elements[v].value.trim();
   talep = {
     _subject: 'Lagomata talep: ' + (is || 'Genel'), _template: 'table', _captcha: 'false', _honey: '',
     'Ad': al('ad'), 'Telefon': al('tel'), 'Şehir': al('sehir'), 'İstenen iş': is || 'Belirtilmedi',
     'Proje': pr || '-', 'Proje dosyası': sec.length ? sec.join(' | ') : 'Boş', 'Not': n || '-',
-    'KVKK aydınlatma': 'Okudu, onayladı', 'Sayfa': location.origin + location.pathname, 'Tarih': new Date().toLocaleString('tr-TR')
+    'KVKK aydınlatma': 'Okudu', 'Sayfa': location.origin + location.pathname, 'Tarih': new Date().toLocaleString('tr-TR')
   };
   const d = $('#kesif-gonder'); d.disabled = true; d.textContent = 'Gönderiliyor';
   fetch(AYAR.servis + aliciAdres(), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(talep) })
@@ -565,6 +567,7 @@ kesif.addEventListener('submit', e => {
     .catch(kesifHata)
     .finally(() => { d.disabled = false; d.textContent = 'Gönder'; });
 });
+kesif.elements.kvkk.addEventListener('change', e => { if (e.target.checked) { e.target.setAttribute('aria-invalid', 'false'); if (/KVKK/.test($('#kesif-hata').textContent)) $('#kesif-hata').textContent = ''; } });
 $('#kesif-geri').addEventListener('click', () => dosya.close());
 async function kopyala(m) { try { await navigator.clipboard.writeText(m); return true; } catch (e) { const t = document.createElement('textarea'); t.value = m; dosya.append(t); t.select(); const o = document.execCommand('copy'); t.remove(); return o; } }
 $('#dosya-bosalt').addEventListener('click', () => { if (!liste.length) return; liste = []; Object.keys(istek).forEach(k => delete istek[k]); proje = {}; depoKoy('lagom-proje', '{}'); sakla(); ciz(); masaTas(); if (simdi === 'concept') istekCiz(); $('#dosya-durum').textContent = 'Dosyanız boşaltıldı.'; });
@@ -592,5 +595,10 @@ else { degistir(ilk); if (ilk !== 'ana') sahneAc(ilk, false); }
 document.fonts && document.fonts.ready.then(kaydir);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 /* "Dosyam" ne işe yarar: ilk ziyarette düğmenin altında birkaç saniye kısa açıklama */
-if (!depoAl('lagom-ipucu')) { const b = $('.dosya-ac'); if (b) { setTimeout(() => { b.classList.add('ipucu'); setTimeout(() => b.classList.remove('ipucu'), 5200); }, 1500); depoKoy('lagom-ipucu', '1'); } }
+/* Dosyam ipucu: ilk ziyarette bir kez. Telefonda açılış sloganını örtmesin diye slogan ekrandan çıkınca gösterilir. */
+if (!depoAl('lagom-ipucu')) { const b = $('.dosya-ac'), soz = $('.acilis-soz'); if (b) {
+  const goster = () => { b.classList.add('ipucu'); setTimeout(() => b.classList.remove('ipucu'), 5200); };
+  if (soz && matchMedia('(max-width:760px)').matches) { const bak = () => { if (soz.getBoundingClientRect().bottom < 0) { removeEventListener('scroll', bak); goster(); } }; addEventListener('scroll', bak, { passive: true }); }
+  else setTimeout(goster, 1500);
+  depoKoy('lagom-ipucu', '1'); } }
 })();

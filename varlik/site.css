@@ -506,3 +506,20 @@ body[data-dunya=kvkk] .son{padding-top:clamp(40px,5vw,80px)}body[data-dunya=kvkk
   .dunya section[id],.dunya [id^=e-],.dunya [id^=p-],.dunya [id^=m-],.dunya [id^=c-],.dunya [id^=h-],.yasal h2{scroll-margin-top:calc(var(--grup) + 14px)}
 }
 @media (max-width:760px) and (not ((orientation:landscape) and (max-height:500px))){.site-bas nav{gap:16px}.site-bas nav a{font-size:15px}}
+
+/* jüri 6: takvim cümlesi, örnek takvim notu, aşama etiketleri, telefonda tek satır sekme */
+.e-kala-not{margin-top:clamp(18px,2.4svh,34px);display:grid;gap:8px;max-width:46em}
+.e-once{font-size:clamp(20px,1.7vw,30px);line-height:1.25;letter-spacing:-.01em;font-weight:500}
+.e-ornek{font-size:clamp(17px,1.25vw,22px);line-height:1.4;color:#D9DBE3}
+.e-takvim .e-evre{display:block;font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#C9CBD4;margin-bottom:4px}
+.e-takvim li.sirada .e-evre{color:var(--sari)}
+.sk-kisa{display:none}
+@media (max-width:760px){
+  .sk-uzun{display:none}.sk-kisa{display:inline}
+  .e-sekme{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 18px}.e-sekme::-webkit-scrollbar{display:none}
+  .e-sekme button{font-size:min(22px,5.4vw);white-space:nowrap;flex:none}
+  .e-takvim .e-evre{font-size:13px}
+}
+@media (max-width:760px){.c-kapsam{order:3;margin-top:16px}.c-karar-kutu{order:4;margin-top:14px;border-top:2px solid var(--turuncu)}}
+.tek-satir{white-space:nowrap}.kesif-son .dosya-alt{margin-top:22px}
+.e-ornek-ust{font-size:clamp(20px,1.6vw,28px);line-height:1.2;color:#D9DBE3;margin-bottom:clamp(10px,1.6svh,22px)}
