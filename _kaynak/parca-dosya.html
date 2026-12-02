@@ -1,0 +1,28 @@
+<div class="perde" id="perde" aria-hidden="true"><div></div></div>
+
+<dialog class="dosya" id="dosya" aria-labelledby="dosya-bas">
+  <div class="dosya-ic"><div class="yalniz-baski"><span class="baski-ad">LAGOMATA</span><span id="baski-tarih"></span></div><div class="dosya-ust"><h2 id="dosya-bas">Proje dosyam</h2><button type="button" class="kapat" id="dosya-kapat">Kapat</button></div>
+    <p class="dosya-bilgi">Seçimleriniz bu cihazda, tarayıcınızda saklanır. Siz göndermedikçe bize ulaşmaz.</p>
+    <p class="dosya-proje" id="dosya-proje" hidden></p>
+    <p class="dosya-bos" id="dosya-bos">Dosyanız boş. Bir duvar, bir mekân ya da takvim ekleyin; siz sayfalar arasında gezerken burada birikir.</p>
+    <div id="dosya-liste"></div>
+    <p class="yalniz-baski baski-not" id="baski-not"></p>
+    <form class="kesif" id="kesif" novalidate>
+      <h3>Keşif isteyin</h3>
+      <fieldset><legend>Hangi iş için? (isteğe bağlı)</legend><label><input type="checkbox" name="is" value="projects"> Yapım</label><label><input type="checkbox" name="is" value="marble"> Taş</label><label><input type="checkbox" name="is" value="concept"> İç mimari</label><label><input type="checkbox" name="is" value="energy"> Enerji</label></fieldset>
+      <label>Adınız <input name="ad" type="text" maxlength="60" autocomplete="name" required></label>
+      <label>Telefonunuz <input name="tel" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required></label>
+      <label>Projenin şehri <input name="sehir" type="text" maxlength="40" autocomplete="off" required></label>
+      <label class="dosya-not">Eklemek istedikleriniz<textarea id="dosya-not" rows="2" maxlength="600"></textarea></label>
+      <div class="tuzak" aria-hidden="true"><label>Bu alanı boş bırakın <input name="web" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <label class="onay"><input type="checkbox" name="kvkk" required><span>Bilgilerimin talebime dönüş yapılması için kullanılmasını kabul ediyorum.</span></label>
+      <p class="kesif-hata" id="kesif-hata" role="alert"></p>
+      <button class="dugme" type="submit" id="kesif-gonder">E-posta ile gönder</button>
+      <p class="kucuk-not" id="kesif-yol">Gönder’e bastığınızda e-posta uygulamanızda talebiniz yazılı olarak açılır; oradan gönderirsiniz.</p>
+    </form>
+    <div class="kesif-son" id="kesif-son" tabindex="-1" hidden><h3 id="kesif-son-bas">Son adım</h3><p id="kesif-son-metin">E-posta uygulamanız açıldı; gönder’e bastığınızda talebiniz bize ulaşır.</p><p class="kucuk-not" id="kesif-son-yedek">Uygulama açılmadıysa talebinizi kopyalayıp <a class="kesif-adres" href="mailto:info@lagomata.com">info@lagomata.com</a> adresine gönderebilirsiniz.</p><div class="dosya-alt"><button class="dugme bos" type="button" id="kesif-kopya">Talebi kopyala</button><button class="dugme bos" type="button" id="kesif-geri">Forma dön</button></div></div>
+    <div class="dosya-alt"><button class="dugme bos" type="button" id="dosya-kopya">Özeti kopyala</button><button class="dugme bos" type="button" id="dosya-yazdir">Yazdır ya da PDF kaydet</button><button class="dugme bos" type="button" id="dosya-bosalt">Dosyayı boşalt</button></div>
+    <p class="kucuk-not" id="dosya-durum" aria-live="polite"></p></div>
+</dialog>
+<div class="bildirim" id="bildirim" role="status"></div>
+<script src="/varlik/site.js?v={{surum}}"></script>

@@ -1,16 +1,31 @@
 (() => {
 'use strict';
 const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
-const V = 'varlik/', govde = document.body;
+/* Her sayfa sunucudan kendi içeriğiyle gelir; öbür sayfalar <template> içinde durur ve sayfa geçişi için burada açılır.
+   Gizli açılan sayfalardaki görseller, o sayfa gösterilene kadar yüklenmez. */
+$$('template[data-dunya]').forEach(t => { const f = t.content.cloneNode(true); $$('img', f).forEach(i => { i.loading = 'lazy'; i.removeAttribute('fetchpriority'); }); t.replaceWith(f); });
+const V = '/varlik/', govde = document.body;
+/* 1600 pikselden geniş fotoğrafların 800 ve 1600 px sürümleri var (liste _kaynak/uret.py ile güncellenir) */
+const BUYUK = new Set(["ahsap-ceviz.webp", "ahsap-fume.webp", "apartman.webp", "banyo.webp", "cati-apartman.webp", "cati-isletme.webp", "cati-site.webp", "cati-yapim.webp", "doku-terrazzo.webp", "enerji-bina.webp", "kafe-beyaz-gece.webp", "kafe-beyaz-gun.webp", "kafe-gri-gece.webp", "kafe-gri-gun.webp", "kafe-kuvarsit-gece.webp", "kafe-kuvarsit-gun.webp", "kafe-traverten-gece.webp", "kafe-traverten-gun.webp", "kafe-yesil-gece.webp", "kafe-yesil-gun.webp", "kapi-marble.webp", "kol.webp", "maket.webp", "masa.webp", "mekan-ev.webp", "mekan-kafe.webp", "mekan-kafe2.webp", "mekan-ofis.webp", "mekan-restoran.webp", "oda-gece.webp", "plan.webp", "santiye-aksam.webp", "sarj.webp", "tas-beyaz.webp", "tas-gri.webp", "tas-kuvarsit.webp", "tas-traverten.webp", "tas-yesil.webp", "villa-aksam.webp", "yapi-konut.webp"]);
+const sec = (yol, oran = 1) => { const m = /^foto\/([\w-]+\.webp)$/.exec(yol); if (!m || !BUYUK.has(m[1])) return yol; const g = innerWidth * Math.min(devicePixelRatio || 1, 2) * oran; return g <= 800 ? 'foto/800/' + m[1] : g <= 1600 ? 'foto/1600/' + m[1] : yol; };
+const kucuk = yol => { const m = /^foto\/([\w-]+\.webp)$/.exec(yol); return m && BUYUK.has(m[1]) ? 'foto/800/' + m[1] : yol; };
+/* Sayfa adresleri ve başlıkları (liste _kaynak/uret.py ile güncellenir) */
+const META = {"ana": {"baslik": "Lagomata · Denge Sanatı", "aciklama": "Lagomata İnşaat A.Ş.: Lagomata Projects, Lagomarble, Lago Concept ve Lagom Energy. Yapı, yüzey, iç mekân ve enerjide her işi doğru ölçüyle tasarlamak.", "url": "https://www.lagomata.com/", "gorsel": "https://www.lagomata.com/varlik/paylas/ana.jpg"}, "projects": {"baslik": "Lagomata Projects · Konut projeleri | Lagomata", "aciklama": "Villa, apartman ve site projeleri: proje geliştirme, tasarım yönetimi, yapım ve ince işler. Arsa sahipleri ve yatırımcılar için.", "url": "https://www.lagomata.com/projects/", "gorsel": "https://www.lagomata.com/varlik/paylas/projects.jpg"}, "marble": {"baslik": "Lagomarble · Mermer taahhüt ve taş masa | Lagomata", "aciklama": "Müteahhit ve mimarlar için mermer taahhüt; yemek ve toplantı masası gibi butik taş ürünleri. Plakanızı kesilmeden önce atölyede görün.", "url": "https://www.lagomata.com/marble/", "gorsel": "https://www.lagomata.com/varlik/paylas/marble.jpg"}, "concept": {"baslik": "Lago Concept · İç mimari | Lagomata", "aciklama": "Kafe, restoran, ofis, ev ve villa için iç mimari: konsept, yerleşim, 3B görselleştirme, malzeme, aydınlatma ve özel mobilya.", "url": "https://www.lagomata.com/concept/", "gorsel": "https://www.lagomata.com/varlik/paylas/concept.jpg"}, "energy": {"baslik": "Lagom Energy · Çatı güneş enerjisi | Lagomata", "aciklama": "Konut, villa, site ve sanayi çatılarında güneş enerjisi; batarya, şarj ünitesi, bakım ve izleme. İskân gününüze göre örnek takvim.", "url": "https://www.lagomata.com/energy/", "gorsel": "https://www.lagomata.com/varlik/paylas/energy.jpg"}, "hakkimizda": {"baslik": "Hakkımızda | Lagomata", "aciklama": "Lagomata adı Lagom ve mata kökünden doğar: her işi doğru ölçüyle tasarlamak. Dört markamız, vizyonumuz ve misyonumuz.", "url": "https://www.lagomata.com/hakkimizda/", "gorsel": "https://www.lagomata.com/varlik/paylas/hakkimizda.jpg"}};
+const YOL = { ana: '/', projects: '/projects/', marble: '/marble/', concept: '/concept/', energy: '/energy/', hakkimizda: '/hakkimizda/' };
+const yoldan = h => { if (!h) return null; const m = /^(?:https?:\/\/(?:www\.)?lagomata\.com|https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)?\/(?:(projects|marble|concept|energy|hakkimizda)\/?)?(?:index\.html)?$/.exec(h.split('#')[0].split('?')[0]); return m ? (m[1] || 'ana') : null; };
+/* Tarayıcı deposu: proje dosyası sekme kapanınca silinmez. Depo kapalıysa dosya yalnız açık sayfada durur. */
+const depo = (() => { try { localStorage.setItem('lagom-x', '1'); localStorage.removeItem('lagom-x'); return localStorage; } catch (e) { return null; } })();
+const depoAl = a => { try { if (!depo) return null; let v = depo.getItem(a); if (v === null) { v = sessionStorage.getItem(a); if (v !== null) depo.setItem(a, v); } return v; } catch (e) { return null; } };
+const depoKoy = (a, v) => { try { if (depo) depo.setItem(a, v); } catch (e) { /* kayıt kapalı */ } };
 const azalt = matchMedia('(prefers-reduced-motion: reduce)');
 const sinir = (v, a, b) => Math.min(b, Math.max(a, v));
 const yay = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 const D = {
-  projects: { ad: 'Lagomata Projects', kapi: 'kare/ev/100.webp', tanim: 'Yapı, çizgiden anahtara.', baslik: 'Lagomata Projects' },
-  marble: { ad: 'Lagomarble', kapi: 'foto/kapi-marble.webp', tanim: 'Doğal taş, ocaktan doğrudan.', baslik: 'Lagomarble' },
-  concept: { ad: 'Lago Concept', kapi: 'foto/mekan-kafe.webp', tanim: 'Kafe, ofis ve ev için iç mimari.', baslik: 'Lago Concept' },
-  energy: { ad: 'Lagom Energy', kapi: 'foto/cati-apartman.webp', tanim: 'Binanın kendi enerjisi.', baslik: 'Lagom Energy' }
+  projects: { ad: 'Lagomata Projects', kapi: 'kare/ev/100.webp', tanim: 'Konut, çizgiden anahtara.' },
+  marble: { ad: 'Lagomarble', kapi: 'foto/kapi-marble.webp', tanim: 'Mermer taahhüt ve butik taş ürünleri.' },
+  concept: { ad: 'Lago Concept', kapi: 'foto/mekan-kafe.webp', tanim: 'Kafe, restoran, ofis ve ev için iç mimari.' },
+  energy: { ad: 'Lagom Energy', kapi: 'foto/cati-apartman.webp', tanim: 'Çatıların kendi enerjisi.' }
 };
 
 /* ---------- kare dizisi: kaydırma ya da sürgüyle oynar ---------- */
@@ -41,9 +56,9 @@ class Kareler {
 const ev = new Kareler($('#ev'), 'kare/ev/', 150), dar = matchMedia('(max-width:760px) and (not ((orientation:landscape) and (max-height:500px))');
 
 /* ---------- geçiş: O dairesinden içeri, aynı daireden dışarı ---------- */
-const perde = $('#perde'), pIc = $('div', perde), pResim = $('img', perde);
+const perde = $('#perde'), pIc = $('div', perde), pResim = new Image(); pResim.alt = ''; pIc.append(pResim);
 let anaY = 0, basa = false, simdi = 'ana', mesgul = false, bekleyen = null, kaynak = null, oynat = 0;
-const gecerli = () => { const k = location.hash.replace(/^#\/?/, ''); return D[k] || k === 'hakkimizda' ? k : 'ana'; };
+const gecerli = () => { const h = /^#\/(\w+)/.exec(location.hash); if (h && YOL[h[1]]) return h[1]; return yoldan(location.pathname) || 'ana'; };
 const oYeri = () => { const r = $('#o').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
 /* Perdedeki resim, dairenin içindeki kadrajdan açılan sayfanın kadrajına daireyle birlikte taşınır. */
 let boyut = { w: 16, h: 9 };
@@ -84,21 +99,20 @@ const ustBosluk = k => k === 'energy' ? 0 : ['--grup', '--bas'].reduce((s, n) =>
 const SON = { ana: 'Projeniz tek dosyada dursun.', projects: 'Arsanızı konuşalım.', marble: 'Damarını siz seçin.', concept: 'Mekânınızı anlatın.', energy: 'Çatınıza birlikte bakalım.', hakkimizda: 'Tanışalım.' };
 const ZEMIN = { projects: '#FFFFFF', marble: '#EDEFEE', concept: '#EFEBE6', energy: '#FFCF1F' };
 const tamEkran = p => ({ x: p.x, y: p.y, r: Math.hypot(Math.max(p.x, innerWidth - p.x), Math.max(p.y, innerHeight - p.y)) + 4 });
-async function resimHazir(yol) { pResim.src = V + yol; try { await Promise.race([pResim.decode(), new Promise(r => setTimeout(r, 900))]); } catch (e) { /* görsel gelmezse geçiş yine sürer */ } boyut = { w: pResim.naturalWidth || 16, h: pResim.naturalHeight || 9 }; pResim.style.width = boyut.w + 'px'; pResim.style.height = boyut.h + 'px'; }
+async function resimHazir(yol) { pResim.src = V + sec(yol); try { await Promise.race([pResim.decode(), new Promise(r => setTimeout(r, 900))]); } catch (e) { /* görsel gelmezse geçiş yine sürer */ } boyut = { w: pResim.naturalWidth || 16, h: pResim.naturalHeight || 9 }; pResim.style.width = boyut.w + 'px'; pResim.style.height = boyut.h + 'px'; }
 function degistir(k) {
   govde.classList.remove('cizim');
   $$('.dunya').forEach(m => { m.hidden = m.id !== 'd-' + k; });
   govde.dataset.dunya = k; simdi = k;
-  document.title = k === 'ana' ? 'Lagom Group' : (D[k] ? D[k].baslik : 'Hakkımızda') + ' | Lagom Group';
+  const m = META[k]; if (m) { document.title = m.baslik; const koy = (s, a, v) => { const e = $(s); if (e) e.setAttribute(a, v); }; koy('meta[name=description]', 'content', m.aciklama); koy('link[rel=canonical]', 'href', m.url); koy('meta[property="og:url"]', 'content', m.url); koy('meta[property="og:title"]', 'content', m.baslik); koy('meta[property="og:description"]', 'content', m.aciklama); koy('meta[property="og:image"]', 'content', m.gorsel); }
   $('#son-soz').textContent = SON[k];
-  k === 'hakkimizda' ? $('.hak-ac').setAttribute('aria-current', 'page') : $('.hak-ac').removeAttribute('aria-current');
   $$('.gecis a').forEach(a => a.dataset.git === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   scrollTo(0, 0); filmler(); kaydir();
 }
 function sahneAc(k, hareketli) {
   cancelAnimationFrame(oynat);
-  if (k === 'projects') { ev.yukle(100); ev.boy(); kunye(); if (hareketli) { govde.classList.add('cizim'); geriSar(100, 14, 2000, v => { ev.git(v); if (v < 34) govde.classList.remove('cizim'); }); } else kaydir(); }
-  if (k === 'marble') { duvarBoy(); hareketli ? geriSar(0, -180, 1900, v => kanat(v)) : kaydir(); }
+  if (k === 'projects') { ev.yukle(100); ev.boy(); kunye(); if (hareketli) { govde.classList.add('cizim'); geriSar(100, 14, 1400, v => { ev.git(v); if (v < 34) govde.classList.remove('cizim'); }); } else kaydir(); }
+  if (k === 'marble') { duvarBoy(); hareketli ? geriSar(0, -180, 1500, v => kanat(v)) : kaydir(); }
   if (k === 'concept') { saat(); masaKur(); mekanSec(mekan); planYazi(); kaydir(); }
 }
 let sariyor = false;
@@ -119,7 +133,7 @@ async function git(k) {
   if (azalt.matches) { degistir(k); if (k !== 'ana') sahneAc(k, false); }
   else if (k === 'hakkimizda' || onceki === 'hakkimizda') { /* Hakkımızda bir dünya değil, sade bir sayfa: yalnız renk dairesi açılır */
     if (onceki === 'ana') anaY = scrollY;
-    const r = $(D[k] ? `.gecis [data-git=${k}] i` : k === 'ana' ? '.grup-logo' : '.hak-ac').getBoundingClientRect(), p = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: 0 }, bos = { x: 0, y: 0, w: 1 };
+    const r = $(D[k] ? `.gecis [data-git=${k}] i` : k === 'ana' ? '.grup-logo' : '.gecis [data-git=hakkimizda]').getBoundingClientRect(), p = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: 0 }, bos = { x: 0, y: 0, w: 1 };
     pResim.style.visibility = 'hidden'; pIc.style.clipPath = 'none'; perde.style.background = k === 'ana' || k === 'hakkimizda' ? '#21232E' : ZEMIN[k]; perde.style.clipPath = 'circle(0)'; perde.classList.add('var');
     await daire(p, tamEkran(p), 620, bos, bos);
     degistir(k); if (k === 'ana') { $('#kilit').classList.remove('giris'); if (!basa && anaY) scrollTo(0, anaY); basa = false; kaydir(); } else sahneAc(k, false);
@@ -133,7 +147,7 @@ async function git(k) {
     await daire(orta, tamEkran(orta), 420, kb, kb, ustBosluk(onceki), ustBosluk(onceki));
     degistir('ana'); goster(onceki, true); $('#kilit').classList.remove('giris');
     /* geri tuşu: kapıdan girildiyse aynı kapıya ve aynı yere döner */
-    const kapi = $(`.kapi .daire[href="#/${onceki}"]`); let son = oYeri(), kutu = oKutu();
+    const kapi = $(`.kapi .daire[href="${YOL[onceki]}"]`); let son = oYeri(), kutu = oKutu();
     if (!basa && anaY > innerHeight * .5) { scrollTo(0, anaY); kaydir(); const r = kapi.getBoundingClientRect(); if (r.bottom > 80 && r.top < innerHeight - 80) { son = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; kutu = kapla($('img', kapi).getBoundingClientRect()); } else son = { x: innerWidth / 2, y: innerHeight / 2, r: 0 }; }
     basa = false;
     await daire(tamEkran(son), son, 1050, kb, kutu, ustBosluk(onceki), 0);
@@ -149,13 +163,13 @@ async function git(k) {
     const kapi = !oDan && kaynak && kaynak.kapi; if (!oDan && !kapi) p = { x: p.x, y: p.y, r: 0 };
     const eKutu = kapla({ left: 0, top: 0, width: innerWidth, height: innerHeight }), kb = k === 'energy' ? eKutu : sahneKutu(k), ka = oDan ? oKutu() : kapi ? kapla($('img', kapi).getBoundingClientRect()) : kb;
     perde.style.clipPath = `circle(${p.r}px at ${p.x}px ${p.y}px)`; resimKoy(ka); perde.classList.add('var');
-    if (oDan) { const kilit = $('#kilit'), o = $('#o'); kilit.style.transformOrigin = `${o.offsetLeft + o.offsetWidth / 2}px ${o.offsetTop + o.offsetHeight / 2}px`; kilit.animate([{ transform: 'scale(1)' }, { transform: 'scale(4.2)' }], { duration: 1150, easing: 'cubic-bezier(.76,0,.18,1)' }); }
-    await daire(p, tamEkran(p), 1150, ka, kb, 0, ustBosluk(k));
+    if (oDan) { const kilit = $('#kilit'), o = $('#o'); kilit.style.transformOrigin = `${o.offsetLeft + o.offsetWidth / 2}px ${o.offsetTop + o.offsetHeight / 2}px`; kilit.animate([{ transform: 'scale(1)' }, { transform: 'scale(4.2)' }], { duration: 900, easing: 'cubic-bezier(.76,0,.18,1)' }); }
+    await daire(p, tamEkran(p), 900, ka, kb, 0, ustBosluk(k));
     govde.classList.add('bekle');
     degistir(k); sahneAc(k, true);
     if (k === 'energy') { /* çatı, sayfadaki kendi dairesine iner; yazı ondan sonra gelir */
       const r = $('.e-daire').getBoundingClientRect(), hedef = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
-      await daire(tamEkran(hedef), hedef, 1150, kb, kapla(r, .52, .5));
+      await daire(tamEkran(hedef), hedef, 900, kb, kapla(r, .52, .5));
     }
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     perde.classList.remove('var'); govde.classList.remove('bekle');
@@ -163,21 +177,28 @@ async function git(k) {
   kaynak = null; mesgul = false; $('#icerik').focus({ preventScroll: true });
   const s = bekleyen; bekleyen = null; if (s && s !== simdi) git(s);
 }
-addEventListener('hashchange', () => git(gecerli()));
+/* Site içi bağlantı: adres gerçek sayfa adresidir (/marble/ gibi). Sayfa yeniden yüklenmeden aynı geçişle açılır;
+   yeni sekmede ya da betik kapalıyken aynı adres sunucudan kendi sayfasıyla gelir. */
+addEventListener('popstate', () => git(gecerli()));
+/* eski #/marble biçimindeki bağlantılar yeni adrese geçer */
+addEventListener('hashchange', () => { const h = /^#\/(\w+)/.exec(location.hash); if (h && YOL[h[1]]) { history.replaceState({ k: h[1] }, '', YOL[h[1]]); git(h[1]); } });
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#/"]');
-  if (a) {
-    const k = a.getAttribute('href').slice(2) || 'ana', d = a.matches('.daire,.o') ? a : a.closest('.kapi') ? $('.daire', a.closest('.kapi')) : null;
+  const a = e.target.closest('a[href]');
+  const k = a && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !a.target ? yoldan(a.getAttribute('href')) : null;
+  if (k) {
+    e.preventDefault();
+    const d = a.matches('.daire,.o') ? a : a.closest('.kapi') ? $('.daire', a.closest('.kapi')) : null;
     basa = k === 'ana'; if (a.dataset.ek) kaynak = null; else if (d) { const r = d.getBoundingClientRect(); kaynak = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, kapi: d.matches('.daire') ? d : null }; } else kaynak = null;
-    if (k === simdi) { e.preventDefault(); git(k); }
+    if (location.pathname !== YOL[k] || location.hash) history.pushState({ k }, '', YOL[k]);
+    git(k);
     return;
   }
   const b = e.target.closest('[data-in]');
   if (b) icinde(b.dataset.in);
-  const da = e.target.closest('[data-dosya-ac]'); if (da) dosyaAc(da.dataset.dosyaAc === 'kesif');
+  const da = e.target.closest('[data-dosya-ac]'); if (da) dosyaAc(da.dataset.dosyaAc === 'kesif', da.dataset.isSec);
 });
-$$('[data-in]').forEach(a => { a.tabIndex = 0; a.setAttribute('role', 'link'); a.addEventListener('keydown', e => { if (e.key === 'Enter') icinde(a.dataset.in); }); });
-function icinde(id) { menuden = performance.now() + 1600; const y = $('#' + id).getBoundingClientRect().top + scrollY - ($('#grup').offsetHeight + $('.dunya:not([hidden]) .site-bas').offsetHeight); scrollTo({ top: y, behavior: azalt.matches ? 'auto' : 'smooth' }); }
+$$('a[data-in]').forEach(a => { a.tabIndex = 0; a.setAttribute('role', 'link'); a.addEventListener('keydown', e => { if (e.key === 'Enter') icinde(a.dataset.in); }); });
+function icinde(id) { menuden = performance.now() + 1600; const sb = $('.dunya:not([hidden]) .site-bas'), y = $('#' + id).getBoundingClientRect().top + scrollY - ($('#grup').offsetHeight + (sb ? sb.offsetHeight : 0)); scrollTo({ top: y, behavior: azalt.matches ? 'auto' : 'smooth' }); }
 
 /* ---------- ana sayfa: O'nun içi ---------- */
 let secili = 'projects', donus = 0, elde = false;
@@ -185,7 +206,7 @@ function goster(k, hemen) {
   if (k !== secili || hemen) {
     $$('.o img').forEach(i => { i.classList.toggle('onceki', i.dataset.k === secili && k !== secili); i.classList.toggle('acik', i.dataset.k === k); });
   }
-  secili = k; $('#o').href = '#/' + k; $('#o').setAttribute('aria-label', D[k].ad + ' sitesine gir');
+  secili = k; $('#o').href = YOL[k]; $('#o').setAttribute('aria-label', D[k].ad + ' sitesine gir');
   $$('.ekler a').forEach(a => a.classList.toggle('acik', a.dataset.ek === k)); $('#tanim').innerHTML = `<b>${D[k].ad}</b>${D[k].tanim}`;
 }
 $$('.ekler a').forEach(a => { const f = () => { elde = true; goster(a.dataset.ek); }; a.parentElement.addEventListener('pointerenter', f); a.addEventListener('focus', f); });
@@ -242,10 +263,10 @@ function planYazi() { const g = $('#plan').getBoundingClientRect().width; if (g)
 const goz = new IntersectionObserver(l => l.forEach(x => { const v = x.target; x.isIntersecting && !azalt.matches ? v.play().catch(() => {}) : v.pause(); }), { rootMargin: '120px' });
 function filmler() { $$('video').forEach(v => { goz.unobserve(v); goz.observe(v); }); }
 
-var liste = []; try { const o = JSON.parse(sessionStorage.getItem('lagom-dosya') || '[]'); if (Array.isArray(o)) liste = o.filter(x => x && D[x.d] && typeof x.m === 'string'); } catch (e) { liste = []; }
+var liste = []; try { const o = JSON.parse(depoAl('lagom-dosya') || '[]'); if (Array.isArray(o)) liste = o.filter(x => x && D[x.d] && typeof x.m === 'string'); } catch (e) { liste = []; }
 /* ---------- ana: cümle ---------- */
-var proje = {}; try { proje = JSON.parse(sessionStorage.getItem('lagom-proje') || '{}') || {}; } catch (e) { proje = {}; }
-function projeYaz(y) { Object.assign(proje, y); try { sessionStorage.setItem('lagom-proje', JSON.stringify(proje)); } catch (e) { /* kayıt kapalı */ } }
+var proje = {}; try { proje = JSON.parse(depoAl('lagom-proje') || '{}') || {}; } catch (e) { proje = {}; }
+function projeYaz(y) { Object.assign(proje, y); depoKoy('lagom-proje', JSON.stringify(proje)); }
 let yapi = 'Villa';
 $$('[data-yapi]').forEach(b => b.addEventListener('click', () => { yapi = b.dataset.yapi; $$('[data-yapi]').forEach(x => x.setAttribute('aria-checked', x === b)); $$('.cumle-sahne img').forEach(i => i.classList.toggle('acik', i.dataset.y === yapi)); }));
 $$('[data-is]').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
@@ -253,7 +274,7 @@ $('#cumle-ekle').addEventListener('click', () => {
   const is = { projects: 'Yapım', marble: 'Doğal taş', concept: 'İç mimari', energy: 'Çatı enerjisi' }, s = $$('[data-is][aria-pressed=true]');
   Object.keys(D).forEach(k => cikar('cumle-' + k, true));
   if (!s.length) { ciz(); bildir('Önce en az bir iş seçin.'); return; }
-  projeYaz({ yapi }); form.elements.yapi.value = yapi; kunye();
+  projeYaz({ yapi }); if ([...form.elements.yapi.options].some(o => o.value === yapi)) { form.elements.yapi.value = yapi; kunye(); }
   s.forEach(b => ekle({ id: 'cumle-' + b.dataset.is, d: b.dataset.is, m: is[b.dataset.is], r: D[b.dataset.is].kapi }, true));
   bildir(s.length + ' iş dosyanıza eklendi.');
 });
@@ -286,10 +307,12 @@ if (innerWidth < 761) $('#m-en').value = 2.8;
 const M = { tas: TAS[0], a: 'kitap', x: .34, y: .4, im: {} };
 TAS.forEach((t, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === 0); b.setAttribute('aria-label', t.ad); b.title = t.ad;
-  b.style.backgroundImage = `url(${V}foto/tas-${t.k}.webp)`; b.addEventListener('click', () => { M.tas = t; M.x = t.x; M.y = t.y; $$('#m-taslar button').forEach(x => x.setAttribute('aria-checked', x === b)); tasAl(); masaTas(); }); $('#m-taslar').append(b);
+  b.style.backgroundImage = `url(${V}${kucuk('foto/tas-' + t.k + '.webp')})`; b.addEventListener('click', () => { M.tas = t; M.x = t.x; M.y = t.y; $$('#m-taslar button').forEach(x => x.setAttribute('aria-checked', x === b)); tasAl(); masaTas(); }); $('#m-taslar').append(b);
 });
+/* koleksiyondan seçilen taş, plaka atölyesindeki duvara gelir */
+$$('#m-seckiler [data-tas]').forEach(b => b.addEventListener('click', () => { const i = TAS.findIndex(t => t.k === b.dataset.tas); if (i < 0) return; $$('#m-taslar button')[i].click(); icinde('m-atolye'); bildir(TAS[i].ad + ' atölyede.'); }));
 $$('#m-acilim button').forEach(b => b.addEventListener('click', () => { M.a = b.dataset.a; $$('#m-acilim button').forEach(x => x.setAttribute('aria-checked', x === b)); duvarCiz(); }));
-function tasAl() { const t = M.tas.k; if (M.im[t]) return duvarCiz(); const m = new Image(); m.onload = () => { M.im[t] = m; duvarCiz(); }; m.src = `${V}foto/tas-${t}.webp`; }
+function tasAl() { const t = M.tas.k; if (M.im[t]) return duvarCiz(); const m = new Image(); m.onload = () => { M.im[t] = m; duvarCiz(); }; m.src = V + sec(`foto/tas-${t}.webp`); }
 function duvarBoy() { const r = duvar.getBoundingClientRect(); if (!r.width) return; const p = Math.min(devicePixelRatio || 1, 2); duvar.width = Math.round(r.width * p); duvar.height = Math.round(r.height * p); tasAl(); }
 const olcu = () => { const al = (id, a, b, v) => { const n = parseFloat($(id).value); return isFinite(n) ? sinir(n, a, b) : v; }; return { en: al('#m-en', 1, 12, 7.2), boy: al('#m-boy', 1, 6, 2.7) }; };
 function kesit() {
@@ -335,7 +358,7 @@ const ORN = [
 const tabla = $('#c-tabla'); let ust = 5;
 function ornek(v) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'ornek'; b.dataset.k = v.k; b.setAttribute('aria-label', v.ad + ' örneği. Ok tuşlarıyla taşıyın.');
-  b.innerHTML = `<span>${v.ad}</span>`; Object.assign(b.style, { left: v.x + '%', top: v.y + '%', width: `calc(${v.w}*var(--u))`, aspectRatio: v.o, rotate: v.a + 'deg', backgroundImage: `url(${V}foto/${v.k}.webp)` });
+  b.innerHTML = `<span>${v.ad}</span>`; Object.assign(b.style, { left: v.x + '%', top: v.y + '%', width: `calc(${v.w}*var(--u))`, aspectRatio: v.o, rotate: v.a + 'deg', backgroundImage: `url(${V}${kucuk('foto/' + v.k + '.webp')})` });
   let t = null; const koy = (x, y) => { b.style.left = sinir(x, -8, 100 - v.w + 8) + '%'; b.style.top = sinir(y, -8, 82) + '%'; };
   b.addEventListener('pointerdown', e => { t = { x: e.clientX, y: e.clientY, l: parseFloat(b.style.left), u: parseFloat(b.style.top) }; b.setPointerCapture(e.pointerId); b.style.zIndex = ++ust; });
   b.addEventListener('pointermove', e => { if (t) koy(t.l + (e.clientX - t.x) / tabla.clientWidth * 100, t.u + (e.clientY - t.y) / tabla.clientHeight * 100); });
@@ -365,15 +388,9 @@ const MEKAN = {
   ev: { ad: 'Ev', g: 'mekan-ev', soru: 'Bir evde', kapsam: 'yerleşim, mutfak, banyo, depolama, mobilya, aydınlatma ve dekorasyon.', n: [
     [57, 56, 'Ada iki alanı ayırır', 'Mutfak ile yemek alanı duvar örmeden ayrılır, ada ek oturma yeri olur.', 'mutfak adası'], [80, 78, 'Zemin mutfağı çizer', 'Desenli karo, mutfağı ahşap zeminin içinde ayrı bir bölüme dönüştürür.', 'desenli mutfak zemini'],
     [59, 29, 'Işık adaya iner', 'Farklı yükseklikteki üç sarkıt, çalışma yüzeyini vurgular.', 'ada üstü sarkıtlar'], [29, 44, 'Doku odayı ısıtır', 'Tuğla yüzey ve duvar lambaları yemek köşesine ayrı bir hava verir.', 'tuğla duvar ve duvar lambası']] },
-  otel: { ad: 'Otel', g: 'mekan-otel', soru: 'Bir otelde', kapsam: 'lobi, oda, restoran ve ortak alanlar; misafirin yolu, ışık ve dayanıklı malzeme.', n: [
-    [77, 41, 'Işık yolu gösterir', 'Arkadan aydınlanan duvar, misafire ilk nereye gideceğini söyler.', 'aydınlatılmış karşılama duvarı'], [84, 63, 'Banko öne çıkar', 'Metal yüzey ışığı toplar, karşılama noktası uzaktan seçilir.', 'metal yüzeyli banko'],
-    [29, 70, 'Bekleyen yolu kapatmaz', 'Kavisli oturma kenara yerleşir, girişin ortası açık kalır.', 'kavisli bekleme koltuğu'], [58, 86, 'Zemin mekânı birleştirir', 'Kesintisiz ahşap zemin, giriş ve bekleme alanını tek parça gösterir.', 'kesintisiz ahşap zemin']] },
   restoran: { ad: 'Restoran', g: 'mekan-restoran', soru: 'Bir restoranda', kapsam: 'mutfak ve servis yolu, masa düzeni, bar, ışık, ses ve dış alan bağlantısı.', n: [
     [36, 8, 'Tavan düzene girer', 'Kıvrılan çizgi ışık, açıkta kalan tesisatı tasarımın parçası yapar.', 'kıvrılan çizgi ışık'], [51, 41, 'Lamba köşe kurar', 'Ayaklı lamba büyük salonda daha küçük, sakin bir alan yaratır.', 'ayaklı lambalı köşe'],
-    [70, 48, 'Bahçe içeri girer', 'Boydan camın önü açık bırakılır, oturanlar yeşili görür.', 'bahçeye açılan cam'], [46, 84, 'Masa ayrıntıyı taşır', 'Açık renk taş yüzey, koyu koltukların arasında öne çıkar. Taşı Lagomarble’da seçebilirsiniz.', 'taş yüzeyli masa']] },
-  magaza: { ad: 'Mağaza', g: 'mekan-magaza', soru: 'Bir mağazada', kapsam: 'vitrin, müşteri yolu, ürün sergileme, kasa, deneme kabini ve ışık.', n: [
-    [27, 58, 'İlk bakış ürüne düşer', 'Giriş hizasındaki mankenler, dışarıdan geçene koleksiyonu anlatır.', 'girişte manken düzeni'], [72, 39, 'Işık ürünü seçer', 'Duvara vuran spot, öndeki parçaları arka plandan ayırır.', 'duvara vuran spot'],
-    [84, 84, 'Alçak podyum içeriyi açar', 'Vitrin kapanmaz, mağazanın derinliği dışarıdan görünür.', 'alçak vitrin podyumu'], [45, 25, 'Alınlık uzaktan tanınır', 'Işık alan dokulu yüzey, mağazayı koridordaki diğerlerinden ayırır.', 'dokulu alınlık']] }
+    [70, 48, 'Bahçe içeri girer', 'Boydan camın önü açık bırakılır, oturanlar yeşili görür.', 'bahçeye açılan cam'], [46, 84, 'Masa ayrıntıyı taşır', 'Açık renk taş yüzey, koyu koltukların arasında öne çıkar. Taşı Lagomarble’da seçebilirsiniz.', 'taş yüzeyli masa']] }
 };
 let mekan = 'kafe', karar = 0; const istek = {};
 liste.filter(x => x.id.startsWith('mekan-') && Array.isArray(x.s)).forEach(x => { istek[x.id.slice(6)] = x.s; });
@@ -385,7 +402,7 @@ function mekanSec(m) {
   const onceki = $('img.acik', sahne); mekan = m; karar = 0;
   $$('#c-turler button').forEach(b => b.setAttribute('aria-checked', b.dataset.m === m));
   let im = $(`img[data-m=${m}]`, sahne);
-  if (!im) { im = new Image(); im.dataset.m = m; im.alt = MEKAN[m].ad; im.onload = () => { void im.offsetWidth; if (mekan === m) mekanAc(im); }; sahne.prepend(im); im.src = `${V}foto/${MEKAN[m].g}.webp`; }
+  if (!im) { im = new Image(); im.dataset.m = m; im.alt = MEKAN[m].ad + ' iç mekânı: ' + MEKAN[m].n.map(x => x[4]).join(', '); im.onload = () => { void im.offsetWidth; if (mekan === m) mekanAc(im); }; sahne.prepend(im); im.src = V + sec(`foto/${MEKAN[m].g}.webp`, dar.matches ? 1 : .67); }
   else if (im !== onceki) mekanAc(im);
   $('#c-kapsam').textContent = MEKAN[m].soru + ' tasarladıklarımız: ' + MEKAN[m].kapsam;
   noktalar.innerHTML = '';
@@ -409,13 +426,14 @@ $('#c-mekan-ekle').addEventListener('click', mekanYaz);
 
 /* ---------- concept: 3B mekân, barın taşı Lagomarble seçimine bağlı ---------- */
 let barTas = 'yesil', barMarble = null;
-try { const x = JSON.parse(sessionStorage.getItem('lagom-bar') || '{}'); if (TAS.some(t => t.k === x.t)) { barTas = x.t; barMarble = x.m || null; } } catch (e) { /* kayıt yoksa yeşil taşla açılır */ }
+try { const x = JSON.parse(depoAl('lagom-bar') || '{}'); if (TAS.some(t => t.k === x.t)) { barTas = x.t; barMarble = x.m || null; } } catch (e) { /* kayıt yoksa yeşil taşla açılır */ }
 TAS.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.k = t.k; b.setAttribute('aria-label', t.ad); b.title = t.ad; b.style.backgroundImage = `url(${V}foto/plan-tas-${t.k}.webp)`; b.addEventListener('click', () => barSec(t.k)); $('#c-taslar').append(b); });
 const duvarTasi = () => { const x = liste.find(y => y.id === 'duvar'); return x ? x.t : null; };
 function barSec(k) {
-  barTas = k; try { sessionStorage.setItem('lagom-bar', JSON.stringify({ t: barTas, m: barMarble })); } catch (e) { /* kayıt kapalı */ }
+  barTas = k; depoKoy('lagom-bar', JSON.stringify({ t: barTas, m: barMarble }));
   $$('#c-taslar button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === k));
-  if (simdi === 'concept') { $('#oda-gun').src = $('#plan-3b').src = `${V}foto/kafe-${k}-gun.webp`; $('#oda-gece').src = `${V}foto/kafe-${k}-gece.webp`; $('#plan-tas').setAttribute('href', `${V}foto/plan-tas-${k}.webp`); }
+  const gun = V + sec(`foto/kafe-${k}-gun.webp`), gece = V + sec(`foto/kafe-${k}-gece.webp`); if ($('#oda-gun').getAttribute('src') !== gun) { $('#oda-gun').src = $('#plan-3b').src = gun; $('#oda-gece').src = gece; } $('#plan-tas').setAttribute('href', `${V}foto/plan-tas-${k}.webp`);
+  const ad = TAS.find(x => x.k === k).ad.toLocaleLowerCase('tr'); $('#oda-gun').alt = `Plandaki kafenin gündüz 3B görseli, barda ${ad}`; $('#oda-gece').alt = `Plandaki kafenin gece 3B görseli, barda ${ad}`;
   barYaz();
 }
 function barYaz() {
@@ -456,39 +474,73 @@ takvim();
 const KIM = [
   ['cati-yapim', 'Ruhsat dosyasındaki enerji hesabından iskân gününe kadar hangi adımın ne zaman başlayacağını tek takvimde görürsünüz.', ['Yeni bina enerji dosyası', 'Çatı güneş sistemi', 'İzin ve teşvik dosyası']],
   ['cati-isletme', 'Çatınızın üretimini kendi tüketiminize göre planlarız. İzni, kurulumu ve izlemeyi birlikte yürütürüz.', ['Sanayi çatısı', 'Batarya', 'Bakım ve izleme']],
-  ['cati-site', 'Evinizin ya da sitenizin ihtiyacına bakarız. Çatı uygun değilse bunu da açıkça söyleriz.', ['Çatı güneş sistemi', 'Şarj ünitesi', 'Isı pompası']]];
+  ['cati-site', 'Evinizin ya da sitenizin ihtiyacına bakarız. Çatı uygun değilse bunu da açıkça söyleriz.', ['Çatı güneş sistemi', 'Şarj ünitesi', 'Bakım ve izleme']]];
+const KIM_ALT = ['Yapım hâlindeki binanın çatısına güneş paneli kurulumu', 'İşletme çatısında güneş panelleri', 'Site çatılarında güneş panelleri'];
 const sekme = $$('.e-sekme button');
-function kim(i, odak) { sekme.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; }); $('#e-gor').src = `${V}foto/${KIM[i][0]}.webp`; $('#e-metin').textContent = KIM[i][1]; $('#e-uc').innerHTML = KIM[i][2].map(x => `<li>${x}</li>`).join(''); $('#e-icerik').setAttribute('aria-labelledby', 's' + i); if (odak) sekme[i].focus(); }
+function kim(i, odak) { sekme.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; }); $('#e-gor').src = V + sec(`foto/${KIM[i][0]}.webp`, dar.matches ? 1 : .67); $('#e-gor').alt = KIM_ALT[i]; $('#e-metin').textContent = KIM[i][1]; $('#e-uc').innerHTML = KIM[i][2].map(x => `<li>${x}</li>`).join(''); $('#e-icerik').setAttribute('aria-labelledby', 's' + i); if (odak) sekme[i].focus(); }
 sekme.forEach((b, i) => { b.addEventListener('click', () => kim(i)); b.addEventListener('keydown', e => { if (e.key === 'ArrowRight') kim((i + 1) % 3, true); if (e.key === 'ArrowLeft') kim((i + 2) % 3, true); }); }); kim(0);
 
 /* ---------- proje dosyası: dünyadan dünyaya taşınır ---------- */
-const sakla = () => { try { sessionStorage.setItem('lagom-dosya', JSON.stringify(liste)); } catch (e) { /* kayıt kapalıysa dosya yalnız açık sayfada durur */ } };
-function ekle(x, sessiz) { const i = liste.findIndex(y => y.id === x.id); const yeni = i < 0; if (yeni) liste.push(x); else liste[i] = x; sakla(); ciz(); const b = $('.dosya-ac'); b.classList.remove('vur'); void b.offsetWidth; b.classList.add('vur'); if (!sessiz) bildir(yeni ? 'Dosyanıza eklendi.' : 'Dosyanızda güncellendi.'); }
+const sakla = () => depoKoy('lagom-dosya', JSON.stringify(liste));
+function ekle(x, sessiz) { const i = liste.findIndex(y => y.id === x.id); const yeni = i < 0; if (yeni) liste.push(x); else liste[i] = x; sakla(); ciz(); const b = $('.dosya-ac'); b.classList.remove('vur'); void b.offsetWidth; b.classList.add('vur'); if (!sessiz) bildir(yeni ? (liste.length === 1 ? 'Dosyanıza eklendi. Üstteki “Dosyam” düğmesinden görebilirsiniz.' : 'Dosyanıza eklendi.') : 'Dosyanızda güncellendi.'); }
 function cikar(id, sessiz) { liste = liste.filter(x => x.id !== id); sakla(); if (id.startsWith('mekan-')) { delete istek[id.slice(6)]; if (simdi === 'concept') istekCiz(); } if (!sessiz) { ciz(); masaTas(); } }
 function ciz() {
-  $('#sayi').textContent = liste.length; const pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '); $('#dosya-proje').textContent = pr; $('#dosya-proje').hidden = !pr || !liste.length; $('#dosya-bos').hidden = liste.length > 0; $('#dosya-kopya').disabled = !liste.length;
+  $('#sayi').textContent = liste.length; $('.dosya-ac').classList.toggle('dolu-dosya', liste.length > 0); $('#dosya-bosalt').disabled = !liste.length; const pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '); $('#dosya-proje').textContent = pr; $('#dosya-proje').hidden = !pr || !liste.length; $('#dosya-bos').hidden = liste.length > 0; $('#dosya-kopya').disabled = !liste.length;
   const k = $('#dosya-liste'); k.innerHTML = '';
   Object.keys(D).forEach(d => liste.filter(x => x.d === d).forEach(x => {
     const s = document.createElement('div'); s.className = 'kalem'; s.innerHTML = `<div class="kalem-r"></div><div><img src="${V}logo/${d}.svg" alt="${D[d].ad}"><p></p></div><button type="button">Çıkar</button>`;
-    if (/^[\w\/-]+\.webp$/.test(x.r)) $('.kalem-r', s).style.backgroundImage = `url(${V}${x.r})`; $('p', s).textContent = x.m; $('button', s).setAttribute('aria-label', x.m + ' kalemini çıkar'); $('button', s).addEventListener('click', () => { cikar(x.id); $('#dosya-kapat').focus(); }); k.append(s);
+    if (/^[\w\/-]+\.webp$/.test(x.r)) $('.kalem-r', s).style.backgroundImage = `url(${V}${kucuk(x.r)})`; $('p', s).textContent = x.m; $('button', s).setAttribute('aria-label', x.m + ' kalemini çıkar'); $('button', s).addEventListener('click', () => { cikar(x.id); $('#dosya-kapat').focus(); }); k.append(s);
   }));
 }
 const dosya = $('#dosya'), kesif = $('#kesif');
-function dosyaAc(kesifMi) {
+/* ---------- keşif formu ayarları: adresler netleşince yalnız burası değişir ---------- */
+const AYAR = {
+  /* Form gönderim adresi (ileride bağlanacak servis, ör. Natro'daki gönderim betiği). Boşken talep ziyaretçinin e-posta uygulamasıyla gönderilir. */
+  gonderimAdresi: '',
+  /* Marka bazında talep alıcısı. Birden çok marka seçilirse adreslerin hepsine gider. */
+  alici: { genel: 'info@lagomata.com', projects: 'info@lagomata.com', marble: 'info@lagomata.com', concept: 'info@lagomata.com', energy: 'info@lagomata.com' }
+};
+if (AYAR.gonderimAdresi) { $('#kesif-gonder').textContent = 'Keşif iste'; $('#kesif-yol').hidden = true; }
+$$('.kesif-adres').forEach(a => { a.href = 'mailto:' + AYAR.alici.genel; a.textContent = AYAR.alici.genel; });
+let talep = null;
+function dosyaAc(kesifMi, isSec) {
   if (proje.sehir && !kesif.elements.sehir.value) kesif.elements.sehir.value = proje.sehir;
-  $$('[name=is]', kesif).forEach(x => { if (liste.some(y => y.d === x.value) || (kesifMi && simdi === x.value)) x.checked = true; }); ciz(); $('#dosya-durum').textContent = ''; $('#kesif-hata').textContent = ''; kesif.hidden = false; $('#kesif-son').hidden = true; $('#baski-tarih').textContent = tarihYaz(new Date()); if (!dosya.open) dosya.showModal(); dosya.scrollTop = 0; if (kesifMi) { kesif.scrollIntoView({ block: 'start' }); kesif.elements.ad.focus({ preventScroll: true }); } }
+  $$('[name=is]', kesif).forEach(x => { if (liste.some(y => y.d === x.value) || (kesifMi && simdi === x.value) || isSec === x.value) x.checked = true; }); ciz(); $('#dosya-durum').textContent = ''; $('#kesif-hata').textContent = ''; kesif.hidden = false; $('#kesif-son').hidden = true; $('#baski-tarih').textContent = tarihYaz(new Date()); if (!dosya.open) dosya.showModal(); dosya.scrollTop = 0; if (kesifMi) { kesif.scrollIntoView({ block: 'start' }); kesif.elements.ad.focus({ preventScroll: true }); } }
+function kesifSon(bas, metin, yedek) { $('#kesif-son-bas').textContent = bas; $('#kesif-son-metin').textContent = metin; $('#kesif-son-yedek').hidden = !yedek; $('#kesif-kopya').hidden = !yedek; kesif.hidden = true; const s = $('#kesif-son'); s.hidden = false; s.focus(); s.scrollIntoView({ block: 'nearest' }); }
 kesif.addEventListener('submit', e => {
-  e.preventDefault(); const g = [['ad', 'adınızı'], ['tel', 'telefonunuzu'], ['sehir', 'projenin şehrini']], eksik = [];
+  e.preventDefault();
+  if (kesif.elements.web.value) return; /* gizli alanı yalnız otomatik programlar doldurur */
+  const g = [['ad', 'adınızı'], ['tel', 'telefonunuzu'], ['sehir', 'projenin şehrini']], eksik = [];
   g.forEach(([n, m]) => { const a = kesif.elements[n], v = a.value.trim(), bozuk = n === 'tel' ? v.replace(/[^0-9]/g, '').length < 10 : v.length < 2; a.setAttribute('aria-invalid', bozuk); if (bozuk) eksik.push([a, m]); });
   if (eksik.length) { $('#kesif-hata').textContent = eksik.length === 1 && eksik[0][0].name === 'tel' && eksik[0][0].value.trim() ? 'Telefon numarasını eksiksiz yazın.' : 'Lütfen ' + eksik.map(x => x[1]).join(', ').replace(/, ([^,]*)$/, ' ve $1') + ' yazın.'; eksik[0][0].focus(); return; }
-  const is = [...kesif.querySelectorAll('[name=is]:checked')].map(x => D[x.value] ? D[x.value].ad : x.value).join(', '), n = $('#dosya-not').value.trim(), pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '), sec = Object.keys(D).flatMap(d => liste.filter(x => x.d === d).map(x => `- ${D[d].ad}: ${x.m}`)).join('\n'), al = v => kesif.elements[v].value.trim(), govde = `Ad: ${al('ad')}\nTelefon: ${al('tel')}\nŞehir: ${al('sehir')}` + (is ? `\nİş: ${is}` : '') + (pr ? `\nProje: ${pr}` : '') + (sec ? `\n\nProje dosyam:\n${sec}` : '') + (n ? `\n\nNot: ${n}` : ''); location.href = 'mailto:info@lagomata.com?subject=' + encodeURIComponent('Keşif isteği: ' + al('ad') + ', ' + al('sehir')) + '&body=' + encodeURIComponent(govde);
-  kesif.reset(); kesif.hidden = true; const s = $('#kesif-son'); s.hidden = false; s.focus(); s.scrollIntoView({ block: 'nearest' });
+  const onay = kesif.elements.kvkk; onay.setAttribute('aria-invalid', !onay.checked);
+  if (!onay.checked) { $('#kesif-hata').textContent = 'Göndermek için onay kutusunu işaretleyin.'; onay.focus(); return; }
+  $('#kesif-hata').textContent = '';
+  const secilen = [...kesif.querySelectorAll('[name=is]:checked')].map(x => x.value), is = secilen.map(x => D[x] ? D[x].ad : x).join(', '), n = $('#dosya-not').value.trim(), pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '), sec = Object.keys(D).flatMap(d => liste.filter(x => x.d === d).map(x => `- ${D[d].ad}: ${x.m}`)), al = v => kesif.elements[v].value.trim();
+  const alicilar = [...new Set((secilen.length ? secilen : ['genel']).map(k => AYAR.alici[k] || AYAR.alici.genel))];
+  const metin = `Ad: ${al('ad')}\nTelefon: ${al('tel')}\nŞehir: ${al('sehir')}` + (is ? `\nİş: ${is}` : '') + (pr ? `\nProje: ${pr}` : '') + (sec.length ? `\n\nProje dosyam:\n${sec.join('\n')}` : '') + (n ? `\n\nNot: ${n}` : '') + '\n\nAydınlatma onayı: verildi.';
+  talep = { alicilar, konu: 'Keşif isteği: ' + al('ad') + ', ' + al('sehir'), metin };
+  if (AYAR.gonderimAdresi) {
+    const d = $('#kesif-gonder'); d.disabled = true; d.textContent = 'Gönderiliyor';
+    fetch(AYAR.gonderimAdresi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: al('ad'), telefon: al('tel'), sehir: al('sehir'), isler: secilen, proje: pr, dosya: sec, not: n, onay: true, alicilar, sayfa: location.pathname }) })
+      .then(c => { if (!c.ok) throw new Error(c.status); kesifSon('Talebiniz bize ulaştı.', 'Teşekkür ederiz.', false); })
+      .catch(() => { $('#kesif-hata').textContent = 'Talebiniz gönderilemedi. Lütfen yeniden deneyin.'; })
+      .finally(() => { d.disabled = false; d.textContent = 'Keşif iste'; });
+    return;
+  }
+  const posta = document.createElement('a'); posta.href = 'mailto:' + alicilar.join(',') + '?subject=' + encodeURIComponent(talep.konu) + '&body=' + encodeURIComponent(metin); posta.click();
+  kesifSon('Son adım', 'E-posta uygulamanız açıldı; gönder’e bastığınızda talebiniz bize ulaşır.', true);
 });
+$('#kesif-geri').addEventListener('click', () => { $('#kesif-son').hidden = true; kesif.hidden = false; kesif.elements.ad.focus(); });
+$('#kesif-kopya').addEventListener('click', async () => { if (!talep) return; const m = `Kime: ${talep.alicilar.join(', ')}\nKonu: ${talep.konu}\n\n${talep.metin}`; $('#dosya-durum').textContent = await kopyala(m) ? 'Talebiniz kopyalandı. E-postanıza yapıştırıp gönderebilirsiniz.' : 'Kopyalanamadı. Bilgilerinizi e-postanıza elle yazabilirsiniz.'; });
+async function kopyala(m) { try { await navigator.clipboard.writeText(m); return true; } catch (e) { const t = document.createElement('textarea'); t.value = m; dosya.append(t); t.select(); const o = document.execCommand('copy'); t.remove(); return o; } }
+$('#dosya-bosalt').addEventListener('click', () => { if (!liste.length) return; liste = []; Object.keys(istek).forEach(k => delete istek[k]); proje = {}; depoKoy('lagom-proje', '{}'); sakla(); ciz(); masaTas(); if (simdi === 'concept') istekCiz(); $('#dosya-durum').textContent = 'Dosyanız boşaltıldı.'; });
+addEventListener('storage', e => { if (e.key !== 'lagom-dosya') return; try { const o = JSON.parse(e.newValue || '[]'); if (Array.isArray(o)) { liste = o.filter(x => x && D[x.d] && typeof x.m === 'string'); ciz(); } } catch (x) { /* bozuk kayıt yok sayılır */ } });
 $('#dosya-kapat').addEventListener('click', () => dosya.close());
 dosya.addEventListener('click', e => { if (e.target === dosya) dosya.close(); });
 $('#dosya-kopya').addEventListener('click', async () => {
   const n = $('#dosya-not').value.trim(), pr = [proje.yapi, proje.sehir].filter(Boolean).join(', '), m = 'Proje dosyam' + (pr ? ': ' + pr : '') + '\n\n' + Object.keys(D).flatMap(d => liste.filter(x => x.d === d).map(x => `${D[d].ad}: ${x.m}`)).join('\n') + (n ? '\n\nNot: ' + n : '');
-  let oldu = false; try { await navigator.clipboard.writeText(m); oldu = true; } catch (e) { const t = document.createElement('textarea'); t.value = m; dosya.append(t); t.select(); oldu = document.execCommand('copy'); t.remove(); }
+  const oldu = await kopyala(m);
   $('#dosya-durum').textContent = oldu ? 'Özet kopyalandı. İstediğiniz yere yapıştırabilirsiniz.' : 'Özet kopyalanamadı. Yazdır düğmesini kullanın.';
 });
 addEventListener('beforeprint', () => { const n = $('#dosya-not').value.trim(); $('#baski-not').textContent = n ? 'Not: ' + n : ''; });
@@ -497,8 +549,13 @@ let bz = 0; function bildir(m) { const b = $('#bildirim'); b.textContent = m; b.
 
 /* ---------- başlangıç ---------- */
 ciz(); const ilk = gecerli();
-if (ilk === 'ana') { if (!azalt.matches) $('#kilit').classList.add('giris'); filmler(); kaydir(); }
-else { degistir(ilk); sahneAc(ilk, false); }
+if (location.pathname !== YOL[ilk] || /^#\//.test(location.hash)) history.replaceState({ k: ilk }, '', YOL[ilk]);
+if (ilk === 'ana' && govde.dataset.dunya === 'ana') {
+  /* giriş hareketi kısa; ilk dokunuş, kaydırma ya da tuşta hemen biter */
+  if (!azalt.matches) { const kilit = $('#kilit'), bitir = () => kilit.classList.remove('giris'); kilit.classList.add('giris'); ['wheel', 'touchstart', 'keydown', 'pointerdown', 'scroll'].forEach(o => addEventListener(o, bitir, { once: true, passive: true })); setTimeout(bitir, 1200); }
+  filmler(); kaydir();
+}
+else { degistir(ilk); if (ilk !== 'ana') sahneAc(ilk, false); }
 document.fonts && document.fonts.ready.then(kaydir);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 })();
