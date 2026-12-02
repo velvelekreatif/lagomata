@@ -10,7 +10,7 @@ const BUYUK = new Set(["ahsap-ceviz.webp", "ahsap-fume.webp", "apartman.webp", "
 const sec = (yol, oran = 1) => { const m = /^foto\/([\w-]+\.webp)$/.exec(yol); if (!m || !BUYUK.has(m[1])) return yol; const g = innerWidth * Math.min(devicePixelRatio || 1, 2) * oran; return g <= 800 ? 'foto/800/' + m[1] : g <= 1600 ? 'foto/1600/' + m[1] : yol; };
 const kucuk = yol => { const m = /^foto\/([\w-]+\.webp)$/.exec(yol); return m && BUYUK.has(m[1]) ? 'foto/800/' + m[1] : yol; };
 /* Sayfa adresleri ve başlıkları (liste _kaynak/uret.py ile güncellenir) */
-const META = {"ana": {"baslik": "Lagomata · Denge Sanatı", "aciklama": "Lagomata İnşaat A.Ş.: Lagomata Projects, Lagomarble, Lago Concept ve Lagom Energy. Yapı, yüzey, iç mekân ve enerjide her işi doğru ölçüyle tasarlamak.", "url": "https://www.lagomata.com/", "gorsel": "https://www.lagomata.com/varlik/paylas/ana.jpg"}, "projects": {"baslik": "Lagomata Projects · Konut projeleri | Lagomata", "aciklama": "Villa, apartman ve site projeleri: proje geliştirme, tasarım yönetimi, yapım ve ince işler. Arsa sahipleri ve yatırımcılar için.", "url": "https://www.lagomata.com/projects/", "gorsel": "https://www.lagomata.com/varlik/paylas/projects.jpg"}, "marble": {"baslik": "Lagomarble · Mermer taahhüt ve taş masa | Lagomata", "aciklama": "Müteahhit ve mimarlar için mermer taahhüt; yemek ve toplantı masası gibi butik taş ürünleri. Plakanızı kesilmeden önce atölyede görün.", "url": "https://www.lagomata.com/marble/", "gorsel": "https://www.lagomata.com/varlik/paylas/marble.jpg"}, "concept": {"baslik": "Lago Concept · İç mimari | Lagomata", "aciklama": "Kafe, restoran, ofis, ev ve villa için iç mimari: konsept, yerleşim, 3B görselleştirme, malzeme, aydınlatma ve özel mobilya.", "url": "https://www.lagomata.com/concept/", "gorsel": "https://www.lagomata.com/varlik/paylas/concept.jpg"}, "energy": {"baslik": "Lagom Energy · Çatı güneş enerjisi | Lagomata", "aciklama": "Konut, villa, site ve sanayi çatılarında güneş enerjisi; batarya, şarj ünitesi, bakım ve izleme. İskân gününüze göre örnek takvim.", "url": "https://www.lagomata.com/energy/", "gorsel": "https://www.lagomata.com/varlik/paylas/energy.jpg"}, "hakkimizda": {"baslik": "Hakkımızda | Lagomata", "aciklama": "Lagomata adı Lagom ve mata kökünden doğar: her işi doğru ölçüyle tasarlamak. Dört markamız, vizyonumuz ve misyonumuz.", "url": "https://www.lagomata.com/hakkimizda/", "gorsel": "https://www.lagomata.com/varlik/paylas/hakkimizda.jpg"}};
+const META = {"ana": {"baslik": "Lagomata · Denge Sanatı", "aciklama": "Lagomata İnşaat A.Ş.: Lagomata Projects, Lagomarble, Lago Concept ve Lagom Energy. Yapı, yüzey, iç mekân ve enerjide her işi doğru ölçüyle tasarlamak.", "url": "https://www.lagomata.com/", "gorsel": "https://www.lagomata.com/varlik/paylas/ana.jpg"}, "projects": {"baslik": "Lagomata Projects · Konut projeleri | Lagomata", "aciklama": "Villa, apartman ve site projeleri: proje geliştirme, tasarım yönetimi, yapım ve ince işler. Arsa sahipleri ve yatırımcılar için.", "url": "https://www.lagomata.com/projects/", "gorsel": "https://www.lagomata.com/varlik/paylas/projects.jpg"}, "marble": {"baslik": "Lagomarble · Mermer taahhüt ve taş masa | Lagomata", "aciklama": "Müteahhit ve mimarlar için mermer taahhüt; yemek ve toplantı masası gibi butik taş ürünleri. Plakanızı kesilmeden önce atölyede görün.", "url": "https://www.lagomata.com/marble/", "gorsel": "https://www.lagomata.com/varlik/paylas/marble.jpg"}, "concept": {"baslik": "Lago Concept · İç mimari | Lagomata", "aciklama": "Kafe, restoran, ofis, ev ve villa için iç mimari: konsept, yerleşim, 3B görselleştirme, malzeme, aydınlatma ve özel mobilya.", "url": "https://www.lagomata.com/concept/", "gorsel": "https://www.lagomata.com/varlik/paylas/concept.jpg"}, "energy": {"baslik": "Lagom Energy · Çatı GES ve güneş paneli kurulumu | Lagomata", "aciklama": "Villa, apartman, site ve fabrika çatılarına güneş enerjisi santrali (GES) ve güneş paneli kurulumu: keşif, proje, izin, kurulum, kabul ve izleme. Batarya ve araç şarj ünitesi.", "url": "https://www.lagomata.com/energy/", "gorsel": "https://www.lagomata.com/varlik/paylas/energy.jpg"}, "hakkimizda": {"baslik": "Hakkımızda | Lagomata", "aciklama": "Lagomata adı Lagom ve mata kökünden doğar: her işi doğru ölçüyle tasarlamak. Dört markamız, vizyonumuz ve misyonumuz.", "url": "https://www.lagomata.com/hakkimizda/", "gorsel": "https://www.lagomata.com/varlik/paylas/hakkimizda.jpg"}};
 const YOL = { ana: '/', projects: '/projects/', marble: '/marble/', concept: '/concept/', energy: '/energy/', hakkimizda: '/hakkimizda/' };
 const yoldan = h => { if (!h) return null; const m = /^(?:https?:\/\/(?:www\.)?lagomata\.com|https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)?\/(?:(projects|marble|concept|energy|hakkimizda)\/?)?(?:index\.html)?$/.exec(h.split('#')[0].split('?')[0]); return m ? (m[1] || 'ana') : null; };
 /* Tarayıcı deposu: proje dosyası sekme kapanınca silinmez. Depo kapalıysa dosya yalnız açık sayfada durur. */
@@ -25,7 +25,7 @@ const D = {
   projects: { ad: 'Lagomata Projects', kapi: 'kare/ev/100.webp', tanim: 'Konut, arsadan teslime.' },
   marble: { ad: 'Lagomarble', kapi: 'foto/kapi-marble.webp', tanim: 'Mermer taahhüt ve butik taş ürünleri.' },
   concept: { ad: 'Lago Concept', kapi: 'foto/mekan-kafe.webp', tanim: 'Kafe, restoran, ofis ve ev için iç mimari.' },
-  energy: { ad: 'Lagom Energy', kapi: 'foto/cati-apartman.webp', tanim: 'Çatıların kendi enerjisi.' }
+  energy: { ad: 'Lagom Energy', kapi: 'foto/cati-apartman.webp', tanim: 'Çatınıza güneş enerjisi santrali (GES).' }
 };
 
 /* ---------- kare dizisi: kaydırma ya da sürgüyle oynar ---------- */
@@ -470,10 +470,13 @@ function takvim() {
     li.innerHTML = `<time datetime="${iso(t)}">${tarihYaz(t)}</time>${ad}${gecti ? '<em>Örnek takvimde günü geçti</em>' : ''}`; l.append(li);
   });
   const ilk = ekGun(hedef, -270), f = Math.round((ilk - bugun) / GUN);
-  if (f >= 0) { $('#e-gun').textContent = f; $('#e-gunyazi').textContent = f === 0 ? 'Örnek takvimde başvuru günü bugün.' : 'gün sonra, örnek takvime göre, dağıtım şirketi başvurusu başlamalı.'; }
-  else { $('#e-gun').textContent = kalan; $('#e-gunyazi').textContent = 'gün sonra iskân. Başvuru yapıldı mı? Yapılmadıysa takvimi yeniden kuralım.'; }
-  $('#e-ilk').textContent = f >= 0 ? `Örnek takvimde ilk iş: ${tarihYaz(ilk)}, dağıtım şirketi başvurusu.` : 'Örnek takvimde başvuru günü geçti. Başvuru yapılmadıysa takvim yeniden kurulur.';
-  takvimOzet = `İskân hedefi ${tarihYaz(hedef)}, örnek takvimde başvuru ${tarihYaz(ilk)}`;
+  /* "En geç ... gün içinde": sayı, başvurunun başlaması gereken son güne kalan gündür. */
+  const yaz3 = (u, b, y) => { $('#e-gunust').textContent = u; $('#e-gun').textContent = b; $('#e-gunyazi').textContent = y; };
+  if (f > 0) yaz3('En geç', f, 'gün içinde dağıtım şirketi başvurusunu başlatmalısınız.');
+  else if (f === 0) yaz3('Örnek takvime göre', 'Bugün', 'dağıtım şirketi başvurusunu başlatmalısınız.');
+  else yaz3('İskâna', kalan, 'gün var. Örnek takvimde başvuru günü geçti; başvuru yapılmadıysa takvimi birlikte yeniden kuralım.');
+  $('#e-ilk').textContent = f >= 0 ? `Örnek takvime göre başvuru için son gün: ${tarihYaz(ilk).replace(/ /g, "00a0")}.` : 'Örnek takvimde başvuru günü geçti. Başvuru yapılmadıysa takvim yeniden kurulur.';
+  takvimOzet = `İskân hedefi ${tarihYaz(hedef)}; başvuru için son gün (örnek takvim) ${tarihYaz(ilk)}`;
 }
 const yazi = $('#iskan-yazi'), noktali = t => `${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()}`, isoDan = v => { const [y, a, g] = v.split('-').map(Number); return new Date(y, a - 1, g); };
 /* Tarih her tarayıcıda GG.AA.YYYY görünür: yazı kutusu gösterir, gizli tarih alanı yalnız takvim penceresini açar. */
@@ -490,13 +493,20 @@ iskan.addEventListener('input', () => { if (document.activeElement !== yazi) yaz
 $('#e-ekle').addEventListener('click', () => { ekle({ id: 'takvim', d: 'energy', m: takvimOzet, r: 'foto/cati-apartman.webp' }); $('#e-ekle').textContent = 'Takvimi dosyama ekle'; });
 takvim();
 const KIM = [
-  ['cati-yapim', 'Ruhsat dosyasındaki enerji hesabından iskân gününe kadar hangi adımın ne zaman başlayacağını tek takvimde görürsünüz.', ['Yeni bina enerji dosyası', 'Çatı güneş sistemi', 'İzin dosyası']],
-  ['cati-isletme', 'Çatınızın üretimini kendi tüketiminize göre planlarız. İzni, kurulumu ve izlemeyi birlikte yürütürüz.', ['Sanayi çatısı', 'Batarya', 'Bakım ve izleme']],
-  ['cati-site', 'Evinizin ya da sitenizin ihtiyacına bakarız. Çatı uygun değilse bunu da açıkça söyleriz.', ['Çatı güneş sistemi', 'Şarj ünitesi', 'Bakım ve izleme']]];
-const KIM_ALT = ['Yapım hâlindeki binanın çatısına güneş paneli kurulumu', 'İşletme çatısında güneş panelleri', 'Site çatılarında güneş panelleri'];
-const sekme = $$('.e-sekme button');
-function kim(i, odak) { sekme.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; }); $('#e-gor').src = V + sec(`foto/${KIM[i][0]}.webp`, dar.matches ? 1 : .67); $('#e-gor').alt = KIM_ALT[i]; $('#e-metin').textContent = KIM[i][1]; $('#e-uc').innerHTML = KIM[i][2].map(x => `<li>${x}</li>`).join(''); $('#e-icerik').setAttribute('aria-labelledby', 's' + i); if (odak) sekme[i].focus(); }
-sekme.forEach((b, i) => { b.addEventListener('click', () => kim(i)); b.addEventListener('keydown', e => { if (e.key === 'ArrowRight') kim((i + 1) % 3, true); if (e.key === 'ArrowLeft') kim((i + 2) % 3, true); }); }); kim(0);
+  ['cati-site', 'Evinizin çatısına ve elektrik faturanıza bakarız; size uygun sistemi kurarız. Çatınız uygun değilse bunu da açıkça söyleriz.', ['Çatı GES kurulumu', 'Batarya', 'Araç şarj ünitesi', 'Bakım ve izleme']],
+  ['enerji-bina', 'Apartman ve sitelerde ortak alanların (asansör, hidrofor, aydınlatma) tüketimine bakar, çatıya uygun sistemi kurarız.', ['Ortak alan GES', 'Araç şarj ünitesi', 'Bakım ve izleme']],
+  ['cati-isletme', 'Fabrika ve depo çatınızın üretimini kendi tüketiminize göre planlarız. İzni, kurulumu ve izlemeyi birlikte yürütürüz.', ['Sanayi çatısı GES', 'Batarya', 'Bakım ve izleme']]];
+const KIM_ALT = ['Kiremit çatılı evlerin üstünde güneş panelleri', 'Çatısı güneş panelli apartman', 'Fabrika çatısında güneş panelleri'];
+const sekme = $$('.e-sekme button'), SN = sekme.length;
+function kim(i, odak) {
+  sekme.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; });
+  const yeni = i === 3; $('#e-icerik').hidden = yeni; $('#e-yeni').hidden = !yeni;
+  if (!yeni) { $('#e-gor').src = V + sec(`foto/${KIM[i][0]}.webp`, dar.matches ? 1 : .67); $('#e-gor').alt = KIM_ALT[i]; $('#e-metin').textContent = KIM[i][1]; $('#e-uc').innerHTML = KIM[i][2].map(x => `<li>${x}</li>`).join(''); $('#e-icerik').setAttribute('aria-labelledby', 's' + i); }
+  if (odak) sekme[i].focus();
+}
+sekme.forEach((b, i) => { b.addEventListener('click', () => kim(i)); b.addEventListener('keydown', e => { if (e.key === 'ArrowRight') kim((i + 1) % SN, true); if (e.key === 'ArrowLeft') kim((i + SN - 1) % SN, true); }); }); kim(0);
+document.addEventListener('click', e => { if (e.target.closest('[data-yeni-bina]')) { kim(3); icinde('e-kim'); } });
+if (location.hash === '#yeni-bina') { kim(3); setTimeout(() => icinde('e-kim'), 600); }
 
 /* ---------- proje dosyası: dünyadan dünyaya taşınır ---------- */
 const sakla = () => depoKoy('lagom-dosya', JSON.stringify(liste));

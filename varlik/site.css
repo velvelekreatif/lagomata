@@ -461,3 +461,29 @@ body[data-dunya=yok] .son{padding-top:clamp(40px,5vw,80px)}
 .yasal-kunye{display:grid;gap:6px;margin:0 0 1em}.yasal-kunye div{display:grid;grid-template-columns:7em 1fr;gap:12px}.yasal-kunye dt{font-weight:500}.yasal-kunye dd{margin:0}
 .yasal-tarih{margin-top:2.4em!important;font-size:15px;opacity:.7}
 body[data-dunya=kvkk] .son{padding-top:clamp(40px,5vw,80px)}body[data-dunya=kvkk] .grup{background:var(--koyu)}
+/* v5 · Lagom Energy: GES girişi, adım şeridi, dört sekme */
+.e-giris-dugme{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:1.6em}
+.e-yeni-git{background:none;border:0;padding:.3em 0;font-size:inherit;text-decoration:underline;cursor:pointer;color:inherit}
+.e-adimlar{background:#fff;padding:clamp(44px,6vw,110px) var(--kenar)}
+.e-adimlar h2{font-size:clamp(32px,3.6vw,64px);margin-bottom:clamp(24px,3vw,52px)}
+.e-adimlar ol{display:grid;grid-template-columns:repeat(6,1fr);gap:0;counter-reset:adim}
+.e-adimlar li{counter-increment:adim;border-top:3px solid var(--koyu);padding:18px 22px 0 0;display:flex;flex-direction:column;gap:6px}
+.e-adimlar li:before{content:counter(adim,decimal-leading-zero);font-size:15px;font-weight:500;color:#6B6E7A;letter-spacing:.04em}
+.e-adimlar li b{font-size:clamp(22px,1.8vw,32px);font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.e-adimlar li span{font-size:clamp(16px,1.05vw,19px);line-height:1.4}
+.e-adimlar li:first-child{border-color:var(--sari)}
+.e-sekme button{font-size:clamp(24px,min(3.6vw,8svh),66px)}
+.e-yeni-bas{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,80px);align-items:end;padding:clamp(8px,1.4vw,24px) var(--kenar) clamp(30px,4vw,64px)}
+.e-yeni-bas h2{font-size:clamp(28px,2.9vw,52px);line-height:1.12;letter-spacing:-.025em}
+.e-yeni-bas .e-tarih{margin-top:0}.e-yeni-bas .e-ilk{min-height:0;margin-top:.8em}
+.e-kala{align-items:baseline}.e-kala-ust{font-size:clamp(24px,2.6vw,52px);line-height:1.1;letter-spacing:-.02em}
+.e-kala-ust:empty{display:none}
+#e-adimlar,#e-kim,#e-isler,#e-takvim,#e-yeni,.e-yeni h2{scroll-margin-top:calc(var(--grup) + var(--bas) + 12px)}
+@media (max-width:1000px){.e-adimlar ol{grid-template-columns:repeat(3,1fr);row-gap:28px}.e-yeni-bas{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .e-adimlar{padding:40px 20px 44px}.e-adimlar h2{font-size:32px}
+  .e-adimlar ol{grid-template-columns:1fr 1fr;gap:22px 16px}.e-adimlar li{padding:12px 6px 0 0;gap:3px}.e-adimlar li b{font-size:22px}.e-adimlar li span{font-size:15.5px;line-height:1.35}
+  .e-sekme{flex-wrap:wrap;gap:4px 20px;padding:0 20px 18px}.e-sekme button{font-size:22px}
+  .e-yeni-bas{padding:6px 20px 30px;gap:20px}.e-yeni-bas h2{font-size:25px}
+  .e-giris-dugme{gap:12px 20px}
+}
