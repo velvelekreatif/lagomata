@@ -411,7 +411,7 @@ function mekanSec(m) {
   let im = $(`img[data-m=${m}]`, sahne);
   if (!im) { im = new Image(); im.dataset.m = m; im.alt = MEKAN[m].ad + ' iç mekânı: ' + MEKAN[m].n.map(x => x[4]).join(', '); im.onload = () => { void im.offsetWidth; if (mekan === m) mekanAc(im); }; sahne.prepend(im); im.src = V + sec(`foto/${MEKAN[m].g}.webp`, dar.matches ? 1 : .67); }
   else if (im !== onceki) mekanAc(im);
-  $('#c-kapsam').textContent = MEKAN[m].soru + ' tasarladıklarımız: ' + MEKAN[m].kapsam;
+  $('#c-kapsam').textContent = MEKAN[m].soru + ' neleri tasarlarız: ' + MEKAN[m].kapsam;
   noktalar.innerHTML = '';
   MEKAN[m].n.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nokta'; b.setAttribute('aria-label', n[2]); b.addEventListener('click', () => kararSec(i)); noktalar.append(b); });
   kararSec(0); noktaYeri(); istekCiz();
