@@ -487,3 +487,7 @@ body[data-dunya=kvkk] .son{padding-top:clamp(40px,5vw,80px)}body[data-dunya=kvkk
   .e-yeni-bas{padding:6px 20px 30px;gap:20px}.e-yeni-bas h2{font-size:25px}
   .e-giris-dugme{gap:12px 20px}
 }
+/* v5 · Projects kat karşılığı */
+.p-arsa h3.p-model{font-size:clamp(20px,1.5vw,28px);font-weight:600;letter-spacing:-.01em;margin:clamp(20px,2vw,34px) 0 .35em}
+.p-arsa p.p-model-metin{font-size:clamp(18px,1.3vw,24px);line-height:1.4}
+.m-baslik p b{font-weight:600}

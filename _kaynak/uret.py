@@ -21,7 +21,7 @@ SAYFA = {
         aciklama='Villa, apartman ve site projeleri: proje geliştirme, tasarım yönetimi, yapım ve ince işler. Arsa sahipleri ve yatırımcılar için.',
         gorsel='foto/villa-aksam.webp', gorsel_alt='Akşam ışığında villa', son='Arsanızı konuşalım.'),
     'marble': dict(yol='/marble/', baslik='Lagomarble · Mermer taahhüt ve taş masa | Lagomata',
-        aciklama='Müteahhit ve mimarlar için mermer taahhüt; yemek ve toplantı masası gibi butik taş ürünleri. Plakanızı kesilmeden önce atölyede görün.',
+        aciklama='Müteahhit ve mimarlar için mermer taahhüt; yemek ve toplantı masası gibi butik taş ürünleri. Plakanızı kesilmeden önce ekranda deneyin.',
         gorsel='foto/kapi-marble.webp', gorsel_alt='Damarlı mermer plaka', son='Damarını siz seçin.'),
     'concept': dict(yol='/concept/', baslik='Lago Concept · İç mimari | Lagomata',
         aciklama='Kafe, restoran, ofis, ev ve villa için iç mimari: konsept, yerleşim, 3B görselleştirme, malzeme, aydınlatma ve özel mobilya.',
