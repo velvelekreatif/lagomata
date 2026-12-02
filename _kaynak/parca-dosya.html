@@ -2,13 +2,14 @@
 
 <dialog class="dosya" id="dosya" aria-labelledby="dosya-bas">
   <div class="dosya-ic"><div class="yalniz-baski"><span class="baski-ad">LAGOMATA</span><span id="baski-tarih"></span></div><div class="dosya-ust"><h2 id="dosya-bas">Proje dosyam</h2><button type="button" class="kapat" id="dosya-kapat">Kapat</button></div>
-    <p class="dosya-bilgi">Seçimleriniz bu cihazda, tarayıcınızda saklanır. Siz göndermedikçe bize ulaşmaz.</p>
+    <p class="dosya-bilgi"><b>Seçtiklerinizi biriktirin, tek seferde gönderin.</b> Seçimleriniz bu cihazda, tarayıcınızda saklanır. Siz göndermedikçe bize ulaşmaz.</p>
     <p class="dosya-proje" id="dosya-proje" hidden></p>
     <p class="dosya-bos" id="dosya-bos">Dosyanız boş. Bir duvar, bir mekân ya da takvim ekleyin; siz sayfalar arasında gezerken burada birikir.</p>
     <div id="dosya-liste"></div>
     <p class="yalniz-baski baski-not" id="baski-not"></p>
     <form class="kesif" id="kesif" novalidate>
       <h3>Keşif isteyin</h3>
+      <p class="kesif-hizli">Hemen konuşmak isterseniz: <a href="{{tel_uri}}">{{ikon_tel}}{{tel}}</a><a href="{{wa}}" target="_blank" rel="noopener">{{ikon_wa}}WhatsApp</a></p>
       <fieldset><legend>Hangi iş için? (isteğe bağlı)</legend><label><input type="checkbox" name="is" value="projects"> Yapım</label><label><input type="checkbox" name="is" value="marble"> Taş</label><label><input type="checkbox" name="is" value="concept"> İç mimari</label><label><input type="checkbox" name="is" value="energy"> Enerji</label></fieldset>
       <label>Adınız <input name="ad" type="text" maxlength="60" autocomplete="name" required></label>
       <label>Telefonunuz <input name="tel" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required></label>

@@ -576,4 +576,6 @@ if (ilk === 'ana' && govde.dataset.dunya === 'ana') {
 else { degistir(ilk); if (ilk !== 'ana') sahneAc(ilk, false); }
 document.fonts && document.fonts.ready.then(kaydir);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+/* "Dosyam" ne işe yarar: ilk ziyarette düğmenin altında birkaç saniye kısa açıklama */
+if (!depoAl('lagom-ipucu')) { const b = $('.dosya-ac'); if (b) { setTimeout(() => { b.classList.add('ipucu'); setTimeout(() => b.classList.remove('ipucu'), 5200); }, 1500); depoKoy('lagom-ipucu', '1'); } }
 })();
