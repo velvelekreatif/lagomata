@@ -170,7 +170,17 @@ yok = re.sub(r'\{\{(\w+)\}\}', lambda m: {
 yok = re.sub(r'<(?:link rel="canonical"|meta property="og:url")[^>]*404\.html">\n', '', yok)
 yaz(os.path.join(KOK, '404.html'), yok)
 
+# KVKK aydınlatma metni: ortak kabuk, betik yok (sayfa geçişi ve dosya penceresi gerekmez)
+kv = re.sub(r'\{\{(\w+)\}\}', lambda m: {
+    'baslik': 'KVKK Aydınlatma Metni | Lagomata', 'aciklama': 'Lagomata İnşaat A.Ş. kişisel verilerin korunması hakkında aydınlatma metni (6698 sayılı Kanun md. 10).',
+    'url': SITE + '/kvkk/', 'ad': 'ana', 'gorsel_alt': 'Lagomata: Denge Sanatı', 'surum': SURUM, 'bas_ek': '',
+    'sag': ilet('<a class="ara" href="{{tel_uri}}" aria-label="Bizi arayın: {{tel}}">{{ikon_tel}}<span class="ara-no">{{tel}}</span></a>'
+                '<a class="wa" href="{{wa}}" target="_blank" rel="noopener" aria-label="WhatsApp’tan yazın">{{ikon_wa}}</a>') + '<a class="kesif-ac" href="/">Ana sayfa</a>',
+    'icerik': oku(K, 'kvkk.html').strip(), 'sablonlar': '', 'son_ust': '', 'govde_son': '',
+}[m.group(1)], sablon).replace('<body data-dunya="ana">', '<body data-dunya="kvkk">')
+yaz(os.path.join(KOK, 'kvkk', 'index.html'), kv)
+
 yaz(os.path.join(KOK, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + ''.join(f'  <url><loc>{SITE}{SAYFA[k]["yol"]}</loc></url>\n' for k in SIRA) + '</urlset>\n')
+    + ''.join(f'  <url><loc>{SITE}{y}</loc></url>\n' for y in [SAYFA[k]['yol'] for k in SIRA] + ['/kvkk/']) + '</urlset>\n')
 yaz(os.path.join(KOK, 'robots.txt'), f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 print('Tamam. Sürüm', SURUM, '· büyük görsel', len(BUYUK))

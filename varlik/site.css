@@ -450,3 +450,14 @@ body[data-dunya=yok] .son{padding-top:clamp(40px,5vw,80px)}
 @media (max-width:760px){.grup{padding:0 10px 0 14px}.sag{gap:6px}}
 @media (max-width:420px){.grup{gap:8px}.grup-logo{font-size:15px;letter-spacing:.05em}.sag{gap:5px}.ara,.wa{width:32px;height:32px}.kesif-ac{font-size:14px;padding:7px 11px 8px}.dosya-ac{font-size:14px;padding:3px 3px 3px 9px;gap:5px}.dosya-ac output{min-width:23px;height:23px;font-size:13px}}
 @media (max-width:350px){.grup-logo{font-size:13px;letter-spacing:.02em}.ara,.wa{width:28px;height:28px;border:0}.kesif-ac{padding:6px 9px 7px}}
+/* v5 · KVKK sayfası */
+#d-kvkk{--zemin:#fff;--yazi:var(--koyu)}
+.yasal{max-width:50rem;margin:0 auto;padding:calc(clamp(40px,6vw,110px)) var(--kenar) clamp(60px,7vw,120px);font-size:clamp(17px,1.1vw,19px);line-height:1.6}
+.yasal h1{font-size:clamp(32px,3.6vw,58px);line-height:1.08;margin:.25em 0 .7em}
+.yasal h2{font-size:clamp(21px,1.6vw,27px);letter-spacing:-.01em;line-height:1.25;margin:2.1em 0 .6em}
+.yasal p{margin:0 0 .9em}.yasal ul{margin:0 0 1em;padding-left:1.2em;list-style:disc}.yasal li{margin:.35em 0}.yasal-harf{list-style:none!important;padding-left:0!important}.yasal-harf b{display:inline-block;min-width:1.6em}
+.yasal a{text-underline-offset:.25em}
+.yasal-ust{font-size:15px;font-weight:500;letter-spacing:.04em;opacity:.7;margin:0!important}
+.yasal-kunye{display:grid;gap:6px;margin:0 0 1em}.yasal-kunye div{display:grid;grid-template-columns:7em 1fr;gap:12px}.yasal-kunye dt{font-weight:500}.yasal-kunye dd{margin:0}
+.yasal-tarih{margin-top:2.4em!important;font-size:15px;opacity:.7}
+body[data-dunya=kvkk] .son{padding-top:clamp(40px,5vw,80px)}body[data-dunya=kvkk] .grup{background:var(--koyu)}
