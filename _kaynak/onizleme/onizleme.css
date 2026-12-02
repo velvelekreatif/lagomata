@@ -1,0 +1,78 @@
+/* yalnız önizleme sayfaları; yayın kararıyla kaynak site.css'e taşınır, şerit kalkar */
+.oniz-serit{position:fixed;top:0;left:0;right:0;height:22px;z-index:95;display:flex;align-items:center;justify-content:center;background:var(--sari);color:var(--koyu);font-size:12.5px;font-weight:500;line-height:1;letter-spacing:.01em}
+body[data-oniz] .grup{top:22px}
+body[data-oniz] .acilis-soz{margin-top:22px}
+body[data-oniz] .site-bas{top:calc(var(--grup) + 22px)}
+body[data-oniz] .yapis,body[data-oniz] .c-plan-sol{top:calc(var(--grup) + var(--bas) + 22px)}
+
+/* açılış: şirketin ne yaptığı tek cümle */
+.acilis-soz .ozet{display:block;font-size:clamp(17px,1.35vw,25px);font-weight:400;letter-spacing:0;line-height:1.35;margin-top:.9em;width:27em;max-width:calc(100vw - 2*var(--kenar));text-wrap:pretty}
+
+/* A: dört marka tek bakışta */
+.markalar{padding:clamp(56px,6vw,110px) var(--kenar)}
+.markalar-ic{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(24px,2.6vw,52px)}
+.markalar .kapi{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin:0}
+.markalar .kapi .daire{width:100%;max-width:280px;margin:0 0 6px}
+.markalar .kapi-logo{width:min(100%,210px);height:44px;object-fit:contain;object-position:left center;margin:0}
+.markalar .kapi p{font-size:clamp(16px,1.15vw,19px);line-height:1.4;max-width:15em;min-height:2.8em}
+.markalar .dugme{padding:.6em 1.6em .66em}
+
+/* küçük cümle kurucu (A) */
+body[data-oniz=a] .cumle{min-height:0}
+body[data-oniz=a] .cumle-ic{padding:clamp(44px,4.6vw,76px) var(--kenar)}
+body[data-oniz=a] .cumle-satir{font-size:clamp(26px,2.6vw,46px)}
+body[data-oniz=a] .cumle-not{margin:.8em 0 1em}
+.cumle-baslik{font-size:16px;font-weight:500;margin-bottom:12px;opacity:.9}
+
+/* A: hızlı iletişim şeridi; alt bilgideki tekrar eden düğmeler ana sayfada gizli */
+.hizli{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px 40px;padding:clamp(30px,3vw,46px) var(--kenar);background:var(--kagit);color:var(--koyu)}
+.hizli-yer{font-size:clamp(18px,1.35vw,23px);font-weight:500;line-height:1.35}
+.hizli-yer b{font-weight:400}
+.hizli-dugmeler{display:flex;flex-wrap:wrap;gap:10px}
+.hizli .dugme{font-size:17px}
+.hizli .dugme.cizgi:hover{background:var(--koyu);color:#fff}
+body[data-oniz=a][data-dunya=ana] .son-ust{display:none}
+body[data-oniz=a][data-dunya=ana] .son-orta{margin-top:clamp(44px,4vw,72px)}
+
+/* B: ad anlamı tek satır, açılışa yapışık */
+.anlam-kisa{background:var(--koyu);color:#fff;padding:clamp(26px,2.8vw,44px) var(--kenar);border-top:1px solid rgba(255,255,255,.14)}
+.anlam-kisa p{font-size:clamp(18px,1.55vw,28px);line-height:1.4}
+.anlam-kisa b{font-weight:500}
+.anlam-kisa .ara{opacity:.5}
+.anlam-kisa em{font-style:normal;font-weight:500;color:var(--sari)}
+
+/* B: kısalmış marka kapıları, her biri yarım ekran */
+.kapilar.kisa{padding:clamp(50px,5vw,90px) 0 clamp(30px,3vw,50px)}
+.kisa .kapi{grid-template-columns:repeat(12,1fr);margin:0 0 clamp(40px,4vw,70px)}
+.kisa .kapi .daire{grid-column:2/6;width:100%;max-width:380px;justify-self:center;margin:0}
+.kisa .kapi>div{grid-column:7/12;padding:0;gap:clamp(14px,1.3vw,22px)}
+.kisa .kapi:nth-child(even) .daire{grid-column:8/12}
+.kisa .kapi:nth-child(even)>div{grid-column:2/7}
+.kisa .kapi h2{font-size:clamp(28px,2.6vw,50px)}
+.kisa .kapi-logo{width:clamp(170px,13vw,250px)}
+
+@media (max-width:760px){
+  .oniz-serit{font-size:12px}
+  .acilis-soz .ozet{font-size:16px;margin-top:.7em;width:auto;max-width:20em}
+  .markalar{padding:44px 20px 52px}
+  .markalar-ic{grid-template-columns:1fr 1fr;gap:34px 16px}
+  .markalar .kapi{gap:12px}
+  .markalar .kapi .daire{max-width:none;margin:0 0 4px}
+  .markalar .kapi-logo{width:100%;height:34px}
+  .markalar .kapi p{font-size:15px;min-height:4.2em}
+  .markalar .dugme{font-size:15px}
+  body[data-oniz=a] .cumle-ic{padding:40px 20px 42px}
+  body[data-oniz=a] .cumle-satir{font-size:26px;margin-bottom:.15em}
+  .hizli{padding:30px 20px 34px}
+  .hizli-yer span{display:none}
+  .hizli-yer b{display:block}
+  .hizli .dugme{font-size:16px;padding:.75em 1.15em .8em}
+  .anlam-kisa p{font-size:18px}
+  .kapilar.kisa{padding:40px 0 10px}
+  .kisa .kapi{display:block;margin:0 0 52px}
+  .kisa .kapi .daire{width:64vw;max-width:none;margin:0 0 0 20px}
+  .kisa .kapi:nth-child(even) .daire{margin:0 20px 0 auto}
+  .kisa .kapi>div{padding:22px 20px 0}
+  .kisa .kapi h2{font-size:27px}
+  .kisa .kapi-logo{width:180px}
+}

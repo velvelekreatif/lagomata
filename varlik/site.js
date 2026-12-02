@@ -12,6 +12,8 @@ const kucuk = yol => { const m = /^foto\/([\w-]+\.webp)$/.exec(yol); return m &&
 /* Sayfa adresleri ve başlıkları (liste _kaynak/uret.py ile güncellenir) */
 const META = {"ana": {"baslik": "Lagomata · Denge Sanatı", "aciklama": "Lagomata İnşaat A.Ş.: Lagomata Projects, Lagomarble, Lago Concept ve Lagom Energy. Yapı, yüzey, iç mekân ve enerjide her işi doğru ölçüyle tasarlamak.", "url": "https://www.lagomata.com/", "gorsel": "https://www.lagomata.com/varlik/paylas/ana.jpg"}, "projects": {"baslik": "Lagomata Projects · Konut projeleri | Lagomata", "aciklama": "Villa, apartman ve site projeleri: proje geliştirme, tasarım yönetimi, yapım ve ince işler. Arsa sahipleri ve yatırımcılar için.", "url": "https://www.lagomata.com/projects/", "gorsel": "https://www.lagomata.com/varlik/paylas/projects.jpg"}, "marble": {"baslik": "Lagomarble · Mermer taahhüt ve taş masa | Lagomata", "aciklama": "Müteahhit ve mimarlar için mermer taahhüt; yemek ve toplantı masası gibi butik taş ürünleri. Plakanızı kesilmeden önce ekranda deneyin.", "url": "https://www.lagomata.com/marble/", "gorsel": "https://www.lagomata.com/varlik/paylas/marble.jpg"}, "concept": {"baslik": "Lago Concept · İç mimari | Lagomata", "aciklama": "Kafe, restoran, ofis, ev ve villa için iç mimari: konsept, yerleşim, 3B görselleştirme, malzeme, aydınlatma ve özel mobilya.", "url": "https://www.lagomata.com/concept/", "gorsel": "https://www.lagomata.com/varlik/paylas/concept.jpg"}, "energy": {"baslik": "Lagom Energy · Çatı GES ve güneş paneli kurulumu | Lagomata", "aciklama": "Villa, apartman, site ve fabrika çatılarına güneş enerjisi santrali (GES) ve güneş paneli kurulumu: keşif, proje, izin, kurulum, kabul ve izleme. Batarya ve araç şarj ünitesi.", "url": "https://www.lagomata.com/energy/", "gorsel": "https://www.lagomata.com/varlik/paylas/energy.jpg"}, "hakkimizda": {"baslik": "Hakkımızda | Lagomata", "aciklama": "Lagomata adı Lagom ve mata kökünden doğar: her işi doğru ölçüyle tasarlamak. Dört markamız, vizyonumuz ve misyonumuz.", "url": "https://www.lagomata.com/hakkimizda/", "gorsel": "https://www.lagomata.com/varlik/paylas/hakkimizda.jpg"}};
 const YOL = { ana: '/', projects: '/projects/', marble: '/marble/', concept: '/concept/', energy: '/energy/', hakkimizda: '/hakkimizda/' };
+/* ana sayfa önizlemeleri (/onizleme-a/, /onizleme-b/): ana sayfaya dönüş önizlemenin kendi adresinde kalır */
+const ONIZ = /^\/onizleme-[ab]\/$/.exec(location.pathname); if (ONIZ) YOL.ana = ONIZ[0];
 const yoldan = h => { if (!h) return null; const m = /^(?:https?:\/\/(?:www\.)?lagomata\.com|https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)?\/(?:(projects|marble|concept|energy|hakkimizda)\/?)?(?:index\.html)?$/.exec(h.split('#')[0].split('?')[0]); return m ? (m[1] || 'ana') : null; };
 /* Tarayıcı deposu: proje dosyası sekme kapanınca silinmez. Depo kapalıysa dosya yalnız açık sayfada durur. */
 const depo = (() => { try { localStorage.setItem('lagom-x', '1'); localStorage.removeItem('lagom-x'); return localStorage; } catch (e) { return null; } })();
@@ -225,8 +227,8 @@ if (!azalt.matches) donus = setInterval(() => { if (elde || mesgul || simdi !== 
 
 /* okundukça koyulaşan metin */
 const okunur = $('[data-okunur]');
-okunur.innerHTML = okunur.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
-const kelimeler = $$('span', okunur);
+if (okunur) okunur.innerHTML = okunur.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+const kelimeler = okunur ? $$('span', okunur) : [];
 
 /* ---------- kaydırma ---------- */
 function oran(el) { const r = el.getBoundingClientRect(), y = el.firstElementChild, bas = parseFloat(getComputedStyle(y).top) || 0; return sinir((bas - r.top) / Math.max(1, r.height - y.offsetHeight), 0, 1); }
@@ -236,7 +238,7 @@ let cerceve = 0, sonY = 0, menuden = 0;
 function kaydir() {
   cerceve = 0;
   $('#grup').classList.toggle('dolu', simdi === 'ana' && scrollY > 8);
-  if (simdi === 'ana') {
+  if (simdi === 'ana' && okunur) {
     const r = okunur.getBoundingClientRect(), p = azalt.matches ? 1 : sinir((innerHeight * .86 - r.top) / (r.height + innerHeight * .34), 0, 1), n = Math.ceil(p * kelimeler.length);
     kelimeler.forEach((s, i) => s.classList.toggle('var', i < n));
   }
