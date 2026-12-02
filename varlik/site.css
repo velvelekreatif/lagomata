@@ -523,3 +523,75 @@ body[data-dunya=kvkk] .son{padding-top:clamp(40px,5vw,80px)}body[data-dunya=kvkk
 @media (max-width:760px){.c-kapsam{order:3;margin-top:16px}.c-karar-kutu{order:4;margin-top:14px;border-top:2px solid var(--turuncu)}}
 .tek-satir{white-space:nowrap}.kesif-son .dosya-alt{margin-top:22px}
 .e-ornek-ust{font-size:clamp(20px,1.6vw,28px);line-height:1.2;color:#D9DBE3;margin-bottom:clamp(10px,1.6svh,22px)}
+
+/* 02.12 · ana sayfa (kısa düzen): açılış özeti, ad anlamı, dört marka, cümle kurucu, iletişim şeridi */
+.acilis-soz .ozet{display:block;font-size:clamp(17px,1.35vw,25px);font-weight:400;letter-spacing:0;line-height:1.35;margin-top:.9em;width:27em;max-width:calc(100vw - 2*var(--kenar));text-wrap:pretty}
+.anlam-sik{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4.4vw,90px);align-items:end;padding:clamp(56px,5.6vw,104px) var(--kenar) clamp(34px,3.4vw,60px)}
+.anlam-sik .ad-anlam dt{font-size:clamp(40px,4.4vw,84px)}
+.anlam-sik .ad-anlam dd{font-size:clamp(17px,1.3vw,24px)}
+.anlam-sik .ad-sonuc{margin:0 0 .55em;font-size:clamp(26px,2.4vw,46px)}
+.anlam-sik .anlam-metin{font-size:clamp(17px,1.3vw,23px);line-height:1.45;letter-spacing:0;max-width:34em}
+.markalar{padding:clamp(34px,3.4vw,60px) var(--kenar) clamp(56px,5.4vw,100px)}
+.markalar-ic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px clamp(22px,2.4vw,48px)}
+.markalar .kapi{display:grid;grid-template-columns:minmax(0,1fr);grid-row:span 7;grid-template-rows:subgrid;align-items:start;justify-items:start;margin:0}
+.markalar .kapi .daire{width:100%;max-width:250px;margin:0 0 6px}
+.markalar .kapi-logo{width:min(100%,200px);height:40px;object-fit:contain;object-position:left center;margin:0}
+.markalar .kapi-slogan{margin:0;font-size:15px;font-weight:400;color:#4a4d5c;line-height:1.3}
+.markalar .kapi h3{font-size:clamp(20px,1.5vw,27px);font-weight:500;line-height:1.18;letter-spacing:-.012em;text-wrap:balance}
+.markalar .kapi p.kapi-ozet{font-size:16px;line-height:1.45;max-width:none}
+.markalar .kapi-is{display:block;font-size:14.5px;line-height:1.5;color:#4a4d5c;max-width:none}
+.markalar .kapi-is li{display:inline;font-weight:400}.markalar .kapi-is li:not(:last-child):after{content:" · "}
+.markalar .dugme{padding:.55em 1.6em .6em;font-size:17px;margin-top:6px;align-self:end}
+.cumle{min-height:0}
+.cumle-sahne:after{background:linear-gradient(90deg,rgba(33,35,46,.84),rgba(33,35,46,.62) 55%,rgba(33,35,46,.42))}
+.cumle-ic{padding:clamp(44px,4.6vw,76px) var(--kenar)}
+.cumle-satir{font-size:clamp(26px,2.6vw,46px)}
+.cumle-not{margin:.8em 0 1em}
+.cumle-baslik{font-size:16px;font-weight:500;margin-bottom:12px;opacity:.9}
+.hizli{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px 40px;padding:clamp(30px,3vw,46px) var(--kenar);background:var(--kagit);color:var(--koyu)}
+.hizli-yer{font-size:clamp(18px,1.35vw,23px);font-weight:500;line-height:1.35}
+.hizli-yer b{font-weight:400}
+.hizli-dugmeler{display:flex;flex-wrap:wrap;gap:10px}
+.hizli .dugme{font-size:17px}
+.hizli .dugme.cizgi:hover{background:var(--koyu);color:#fff}
+/* ana sayfada iletişim yalnız şeritte: alt bilgideki kapanış düğmeleri ve iletişim satırları gizli */
+body[data-dunya=ana] .son-ust,body[data-dunya=ana] .son-iletisim{display:none}
+body[data-dunya=ana] footer.son{padding-top:clamp(40px,3.6vw,64px)}
+body[data-dunya=ana] .son-orta{margin:0 0 clamp(30px,2.8vw,46px)}
+
+/* 02.12 · alt bilgi: beyaz bant yok; HCC solda, imza sağda, sayfanın renkli alanının içinde ve küçük */
+.son-alt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px 40px;background:none;color:inherit;margin:0;padding:20px 0 calc(22px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.2);font-size:14px;line-height:1.4}
+body[data-dunya=concept] .son-alt{border-top-color:rgba(33,35,46,.25)}
+.son-hcc{gap:14px}.son-hcc img{height:34px}.son-hcc b{font-size:14.5px;font-weight:500}.son-hcc p span{margin-top:2px;opacity:.8}
+.imza{flex-direction:row;align-items:center;gap:10px;justify-self:auto}.imza span{font-size:14px;opacity:.85}.imza img{width:84px}
+.son .l-koyu{display:none}body[data-dunya=concept] .son .l-acik{display:none}body[data-dunya=concept] .son .l-koyu{display:block}
+@media (max-width:1100px){.markalar-ic{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.markalar .kapi{margin-bottom:34px}}
+@media (max-width:760px){
+  .acilis-soz .ozet{font-size:16px;margin-top:.7em;width:auto;max-width:20em}
+  .anlam-sik{grid-template-columns:1fr;gap:26px;padding:44px 20px 30px}
+  .anlam-sik .ad-anlam dt{font-size:38px}.anlam-sik .ad-sonuc{font-size:24px}.anlam-sik .anlam-metin{font-size:16px}
+  .markalar{padding:8px 20px 36px}
+  .markalar-ic{grid-template-columns:1fr;row-gap:0}
+  .markalar .kapi{grid-row:auto;grid-template-rows:none;grid-template-columns:96px minmax(0,1fr);column-gap:18px;row-gap:7px;padding:24px 0;margin:0;border-top:1px solid #D9DBE0}
+  .markalar .kapi>*{grid-column:2}
+  .markalar .kapi .daire{grid-column:1;grid-row:1/span 6;width:96px;max-width:none;margin:0}
+  .markalar .kapi-logo{width:170px;height:32px}
+  .markalar .kapi-slogan{font-size:14px}
+  .markalar .kapi h3{font-size:20px}
+  .markalar .kapi p.kapi-ozet{font-size:15px}
+  .markalar .kapi-is{font-size:14px}
+  .markalar .dugme{font-size:15px;margin-top:4px}
+  .cumle-sahne:after{background:rgba(33,35,46,.74)}
+  .cumle-ic{padding:40px 20px 42px}
+  .cumle-satir{font-size:26px;margin-bottom:.15em}
+  .hizli{padding:30px 20px 34px}
+  .hizli-yer span{display:none}
+  .hizli-yer b{display:block}
+  .hizli .dugme{font-size:16px;padding:.75em 1.15em .8em}
+  .son-alt{flex-direction:column;align-items:flex-start;gap:16px;padding-top:18px}
+  .son-hcc{flex-direction:row;align-items:center;gap:12px}.son-hcc img{height:30px}
+  .imza{align-items:center}.imza img{width:76px}
+}
+@media (max-width:760px){body{padding-bottom:0}footer.son{padding-bottom:calc(var(--alt) + env(safe-area-inset-bottom))}}
+@media (max-width:760px){.son-alt .son-hcc{order:0}.son-alt .imza{order:1}}
+.markalar .kapi-is li{white-space:nowrap}.markalar .kapi-is li:not(:last-child):after{content:"\00a0·"}

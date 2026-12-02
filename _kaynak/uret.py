@@ -156,21 +156,6 @@ def sayfa(k):
 for k in SIRA:
     yaz(os.path.join(KOK, 'index.html' if k == 'ana' else os.path.join(k, 'index.html')), sayfa(k))
 
-# Ana sayfa önizlemeleri (patron A/B seçimi için): /onizleme-a/, /onizleme-b/. noindex, sitemap'te yok, menüden bağlanmaz.
-# Mevcut ana sayfa (/) bunlardan etkilenmez. Seçim yapılınca kazanan dunya/ana.html'e taşınır, bu blok ve klasörler kalkar.
-ONIZ = os.path.join(K, 'onizleme')
-oniz_css = '<style>\n' + oku(ONIZ, 'onizleme.css') + '</style>\n'
-for h, ad in (('a', 'A'), ('b', 'B')):
-    icerik = oku(ONIZ, h + '.html').replace('{{acilis}}', oku(ONIZ, 'acilis.html').rstrip()).replace(
-        '{{cumle}}', oku(ONIZ, 'cumle.html').rstrip().replace('{{cumle_baslik}}', 'cumle-baslik' if h == 'a' else 'gizli'))
-    s = sayfa('ana').replace(dunya['ana'], srcset(icerik).strip(), 1)
-    s = s.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/onizleme-{h}/">')
-    s = s.replace(f'<meta property="og:url" content="{SITE}/">', f'<meta property="og:url" content="{SITE}/onizleme-{h}/">')
-    s = s.replace(YONLENDIR, oniz_css).replace('<title>', f'<title>Önizleme {ad} · ', 1)
-    s = s.replace('<body data-dunya="ana">', f'<body data-dunya="ana" data-oniz="{h}">\n<div class="oniz-serit" role="note">Önizleme {ad} — ana sayfa önerisi</div>', 1)
-    assert f'data-oniz="{h}"' in s and 'onizleme.css' not in s
-    yaz(os.path.join(KOK, f'onizleme-{h}', 'index.html'), s)
-
 # 404: ortak kabuk, betik yok; yalnız bağlantılar
 yok = re.sub(r'\{\{(\w+)\}\}', lambda m: {
     'baslik': 'Sayfa bulunamadı | Lagomata', 'aciklama': 'Aradığınız sayfa bulunamadı.', 'url': SITE + '/404.html', 'ad': 'ana',
