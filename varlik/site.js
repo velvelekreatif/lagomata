@@ -21,6 +21,8 @@ const azalt = matchMedia('(prefers-reduced-motion: reduce)');
 const sinir = (v, a, b) => Math.min(b, Math.max(a, v));
 const yay = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+/* telefonda alttaki marka şeridinin yüksekliği (CSS --alt) */
+const altSerit = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alt')) || 56;
 const D = {
   projects: { ad: 'Lagomata Projects', kapi: 'kare/ev/100.webp', tanim: 'Konut, arsadan teslime.' },
   marble: { ad: 'Lagomarble', kapi: 'foto/kapi-marble.webp', tanim: 'Mermer taahhüt ve butik taş ürünleri.' },
@@ -67,7 +69,7 @@ const resimKoy = k => { pResim.style.transform = `translate(${k.x}px,${k.y}px) s
 const ara = (a, b, e) => a + (b - a) * e;
 /* Resim her karede dairenin görünen kısmını tam doldurur; son karede hedef kadraja oturur. */
 function doldur(k, c, ust) {
-  const sol = Math.max(0, c.x - c.r), sag = Math.min(innerWidth, c.x + c.r), yu = Math.max(ust, c.y - c.r), as = Math.min(innerHeight - (dar.matches ? 62 : 0), c.y + c.r);
+  const sol = Math.max(0, c.x - c.r), sag = Math.min(innerWidth, c.x + c.r), yu = Math.max(ust, c.y - c.r), as = Math.min(innerHeight - (dar.matches ? altSerit() : 0), c.y + c.r);
   if (sag <= sol || as <= yu) return k;
   const oran = boyut.h / boyut.w, s = Math.max(1, (sag - sol) / k.w, (as - yu) / (k.w * oran)), ox = (sol + sag) / 2, oy = (yu + as) / 2;
   const w = k.w * s, h = w * oran;
@@ -90,7 +92,7 @@ function daire(bas, son, sure, kutuA, kutuB, ustA = 0, ustB = 0) {
 }
 const oKutu = () => { const r = $('#o').getBoundingClientRect(), p = r.width * .08; return kapla({ left: r.left - p, top: r.top - p, width: r.width * 1.16, height: r.height * 1.16 }); };
 function sahneKutu(k) { /* açılan sayfanın ilk sahnesi, üst şeritlerin altında */
-  const st = getComputedStyle(document.documentElement), ust = parseFloat(st.getPropertyValue('--grup')) + parseFloat(st.getPropertyValue('--bas')), alt = dar.matches ? 62 : 0;
+  const st = getComputedStyle(document.documentElement), ust = parseFloat(st.getPropertyValue('--grup')) + parseFloat(st.getPropertyValue('--bas')), alt = dar.matches ? altSerit() : 0;
   const r = { left: 0, top: ust, width: document.documentElement.clientWidth, height: innerHeight - ust - alt };
   if (k === 'concept') { r.height = Math.max(320, r.height); return kapla(r, dar.matches ? .58 : .5, .5); }
   return k === 'projects' ? kapla(r, .5, .42) : kapla(r);
@@ -198,7 +200,7 @@ document.addEventListener('click', e => {
   const da = e.target.closest('[data-dosya-ac]'); if (da) dosyaAc(da.dataset.dosyaAc === 'kesif', da.dataset.isSec);
 });
 $$('a[data-in]').forEach(a => { a.tabIndex = 0; a.setAttribute('role', 'link'); a.addEventListener('keydown', e => { if (e.key === 'Enter') icinde(a.dataset.in); }); });
-function icinde(id) { menuden = performance.now() + 1600; const sb = $('.dunya:not([hidden]) .site-bas'), y = $('#' + id).getBoundingClientRect().top + scrollY - ($('#grup').offsetHeight + (sb ? sb.offsetHeight : 0)); scrollTo({ top: y, behavior: azalt.matches ? 'auto' : 'smooth' }); }
+function icinde(id) { menuden = performance.now() + 1600; const sb = $('.dunya:not([hidden]) .site-bas'), y = $('#' + id).getBoundingClientRect().top + scrollY - ($('#grup').offsetHeight + (sb && getComputedStyle(sb).position === 'sticky' ? sb.offsetHeight : 0) + 12); scrollTo({ top: y, behavior: azalt.matches ? 'auto' : 'smooth' }); }
 
 /* ---------- ana sayfa: O'nun içi ---------- */
 let secili = 'projects', donus = 0, elde = false, gosterNo = 0;

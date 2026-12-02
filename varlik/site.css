@@ -446,7 +446,7 @@ body[data-dunya=yok] .son{padding-top:clamp(40px,5vw,80px)}
   .dosya-ac[data-ipucu]:after{right:-60px;max-width:210px}
   .son-dugmeler .dugme{font-size:17px}
 }
-@media (max-width:1540px) and (min-width:1341px){.uz{display:none}.kis{display:inline}.grup{gap:20px}.sag{gap:14px}}
+@media (max-width:1540px) and (min-width:1341px){.dosya-ac .uz{display:none}.dosya-ac .kis{display:inline}.grup{gap:20px}.sag{gap:14px}}
 @media (max-width:760px){.grup{padding:0 10px 0 14px}.sag{gap:6px}}
 @media (max-width:420px){.grup{gap:8px}.grup-logo{font-size:15px;letter-spacing:.05em}.sag{gap:5px}.ara,.wa{width:32px;height:32px}.kesif-ac{font-size:14px;padding:7px 11px 8px}.dosya-ac{font-size:14px;padding:3px 3px 3px 9px;gap:5px}.dosya-ac output{min-width:23px;height:23px;font-size:13px}}
 @media (max-width:350px){.grup-logo{font-size:13px;letter-spacing:.02em}.ara,.wa{width:28px;height:28px;border:0}.kesif-ac{padding:6px 9px 7px}}
@@ -491,3 +491,18 @@ body[data-dunya=kvkk] .son{padding-top:clamp(40px,5vw,80px)}body[data-dunya=kvkk
 .p-arsa h3.p-model{font-size:clamp(20px,1.5vw,28px);font-weight:600;letter-spacing:-.01em;margin:clamp(20px,2vw,34px) 0 .35em}
 .p-arsa p.p-model-metin{font-size:clamp(18px,1.3vw,24px);line-height:1.4}
 .m-baslik p b{font-weight:600}
+/* v5 · telefonda sabit şeritler: üstte yalnız Lagomata şeridi (52 px), altta marka şeridi (56 px) = 108 px, 844 px ekranın %12,8'i.
+   Marka adı ve marka menüsü sayfayla birlikte kayar; başlıklar şeridin altında kalmaz. */
+@media (max-width:760px) and (not ((orientation:landscape) and (max-height:500px))){
+  :root{--grup:52px;--alt:56px}
+  body{padding-bottom:calc(var(--alt) + env(safe-area-inset-bottom))}
+  .gecis{height:calc(var(--alt) + env(safe-area-inset-bottom))}.gecis a{gap:3px;min-height:46px;font-size:13.5px}
+  .site-bas{position:relative;top:auto}
+  .asagi .site-bas nav{transform:none;visibility:visible}
+  .site-bas nav{gap:18px;padding:0 16px;font-size:16px}.site-bas nav a{font-size:16px;flex:none}
+  .yapis{top:var(--grup);height:calc(100svh - var(--grup) - var(--alt))}
+  .c-giris{height:calc(100svh - var(--grup) - var(--bas) - var(--alt))}
+  .acilis{height:calc(100svh - var(--alt))}
+  .dunya section[id],.dunya [id^=e-],.dunya [id^=p-],.dunya [id^=m-],.dunya [id^=c-],.dunya [id^=h-],.yasal h2{scroll-margin-top:calc(var(--grup) + 14px)}
+}
+@media (max-width:760px) and (not ((orientation:landscape) and (max-height:500px))){.site-bas nav{gap:16px}.site-bas nav a{font-size:15px}}
