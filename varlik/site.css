@@ -595,3 +595,13 @@ body[data-dunya=concept] .son-alt{border-top-color:rgba(33,35,46,.25)}
 @media (max-width:760px){body{padding-bottom:0}footer.son{padding-bottom:calc(var(--alt) + env(safe-area-inset-bottom))}}
 @media (max-width:760px){.son-alt .son-hcc{order:0}.son-alt .imza{order:1}}
 .markalar .kapi-is li{white-space:nowrap}.markalar .kapi-is li:not(:last-child):after{content:"\00a0·"}
+/* 02.12 · jüri 9 ince ayarları */
+.cumle-satir .cift{display:inline-flex;align-items:baseline;gap:0 .32em;white-space:nowrap}
+.markalar .kapi-slogan{font-size:16px;color:#2B2E3B}
+body[data-dunya=concept] .son .imza img{width:92px}
+@media (max-width:760px){
+  .cumle-satir{font-size:24px}
+  .markalar .kapi-slogan{font-size:15px}
+  .son-alt .imza{align-self:flex-end}
+  body[data-dunya=concept] .son .imza img{width:84px}
+}
