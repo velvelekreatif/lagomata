@@ -4,7 +4,7 @@
   <section class="e-giris" id="e-giris">
     <div class="e-daire"><img src="/varlik/foto/cati-apartman.webp" alt="Çatısı güneş panelli bina, yukarıdan" data-sizes="(max-width:760px) 104vw, 62vw" fetchpriority="high"></div>
     <div class="e-giris-yazi"><p class="marka-slogan">Akıllı Enerji. Daha İyi Yaşam<span class="en" lang="en">Smarter Energy. Better Living.</span></p><h1><span class="gizli">Lagom Energy: </span>İskân gününüzü söyleyin. Takvimi biz kuralım.</h1><p class="e-kapsam">Konut, villa, site ve sanayi çatılarında güneş enerjisi; batarya, şarj ünitesi, bakım ve izleme.</p>
-      <label class="e-tarih">Hedef iskân günü <input type="date" id="iskan"></label><p class="e-ilk" id="e-ilk" aria-live="polite"></p></div>
+      <div class="e-tarih"><label for="iskan-yazi">Hedef iskân günü</label><span class="e-tarih-kap"><input type="text" id="iskan-yazi" inputmode="numeric" autocomplete="off" placeholder="GG.AA.YYYY" maxlength="10" aria-describedby="iskan-ipucu"><button type="button" id="iskan-ac" aria-label="Takvimden seç"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" id="iskan" tabindex="-1" aria-hidden="true"></span><span class="gizli" id="iskan-ipucu">Gün, ay ve yıl olarak yazın, örnek 15.03.2028.</span></div><p class="e-ilk" id="e-ilk" aria-live="polite"></p></div>
   </section>
   <section class="e-takvim" id="e-takvim">
     <p class="e-kala"><b id="e-gun"></b><span id="e-gunyazi"></span></p>

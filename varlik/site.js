@@ -201,8 +201,14 @@ $$('a[data-in]').forEach(a => { a.tabIndex = 0; a.setAttribute('role', 'link'); 
 function icinde(id) { menuden = performance.now() + 1600; const sb = $('.dunya:not([hidden]) .site-bas'), y = $('#' + id).getBoundingClientRect().top + scrollY - ($('#grup').offsetHeight + (sb ? sb.offsetHeight : 0)); scrollTo({ top: y, behavior: azalt.matches ? 'auto' : 'smooth' }); }
 
 /* ---------- ana sayfa: O'nun içi ---------- */
-let secili = 'projects', donus = 0, elde = false;
+let secili = 'projects', donus = 0, elde = false, gosterNo = 0;
+/* Yazı ile halkadaki görsel aynı anda değişir: görsel çözülmeden ikisi de değişmez. */
 function goster(k, hemen) {
+  const no = ++gosterNo, im = $(`.o img[data-k=${k}]`);
+  if (hemen || !im || (im.complete && im.naturalWidth) || !im.decode) return gosterUygula(k, hemen);
+  im.decode().catch(() => {}).then(() => { if (no === gosterNo) gosterUygula(k, hemen); });
+}
+function gosterUygula(k, hemen) {
   if (k !== secili || hemen) {
     $$('.o img').forEach(i => { i.classList.toggle('onceki', i.dataset.k === secili && k !== secili); i.classList.toggle('acik', i.dataset.k === k); });
   }
@@ -239,7 +245,7 @@ function kaydir() {
     $('.p-ray i').style.transform = `scaleX(${p})`;
   }
   if (simdi === 'concept') { /* ekranın ortasına en yakın hizmet, planda kendi katmanını açar */
-    const L = $$('#c-adimlar li'), dk = innerWidth <= 900, ps = $('.c-plan-sol').offsetHeight + $('#grup').offsetHeight + $('#d-concept .site-bas').offsetHeight, hat = dk ? ps + 60 : innerHeight * .46; $('.c-plan').style.setProperty('--ps', ps + 'px'); let s = 0;
+    const L = $$('#c-adimlar li'), dk = innerWidth <= 900, ps = $('.c-plan-sol').offsetHeight + $('#grup').offsetHeight + $('#d-concept .site-bas').offsetHeight, hat = innerWidth <= 760 ? innerHeight * .6 : dk ? ps + 60 : innerHeight * .46; $('.c-plan').style.setProperty('--ps', ps + 'px'); let s = 0;
     L.forEach((li, i) => { if (li.getBoundingClientRect().top < hat) s = i; });
     L.forEach((li, i) => li.classList.toggle('acik', i === s)); $('#plan').dataset.adim = s + 1; ucAc(s === 2);
   }
@@ -303,7 +309,8 @@ const TAS = [
   { k: 'traverten', ad: 'Traverten', x: .4, y: .6 }, { k: 'gri', ad: 'Beyaz mermer, gri damar', x: .1, y: .1 }];
 const AC = { tek: 'sıralı', kitap: 'kitap açılımı', dort: 'dörtlü açılım' };
 const duvar = $('#duvar'), dc = duvar.getContext('2d');
-if (innerWidth < 761) $('#m-en').value = 2.8;
+const virgul = x => (Math.round(x * 100) / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+if (innerWidth < 761) $('#m-en').value = virgul(2.8);
 const M = { tas: TAS[0], a: 'kitap', x: .34, y: .4, im: {} };
 TAS.forEach((t, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === 0); b.setAttribute('aria-label', t.ad); b.title = t.ad;
@@ -314,7 +321,7 @@ $$('#m-seckiler [data-tas]').forEach(b => b.addEventListener('click', () => { co
 $$('#m-acilim button').forEach(b => b.addEventListener('click', () => { M.a = b.dataset.a; $$('#m-acilim button').forEach(x => x.setAttribute('aria-checked', x === b)); duvarCiz(); }));
 function tasAl() { const t = M.tas.k; if (M.im[t]) return duvarCiz(); const m = new Image(); m.onload = () => { M.im[t] = m; duvarCiz(); }; m.src = V + sec(`foto/tas-${t}.webp`); }
 function duvarBoy() { const r = duvar.getBoundingClientRect(); if (!r.width) return; const p = Math.min(devicePixelRatio || 1, 2); duvar.width = Math.round(r.width * p); duvar.height = Math.round(r.height * p); tasAl(); }
-const olcu = () => { const al = (id, a, b, v) => { const n = parseFloat($(id).value); return isFinite(n) ? sinir(n, a, b) : v; }; return { en: al('#m-en', 1, 12, 7.2), boy: al('#m-boy', 1, 6, 2.7) }; };
+const olcu = () => { const al = (id, a, b, v) => { const n = parseFloat($(id).value.replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? sinir(n, a, b) : v; }; return { en: al('#m-en', 1, 12, 7.2), boy: al('#m-boy', 1, 6, 2.7) }; };
 function kesit() {
   const { en, boy } = olcu(), W = duvar.width, H = duvar.height, o = Math.min(W / en, H / boy), w = en * o, h = boy * o;
   const n = Math.max(2, Math.ceil(en / 1.8 - .001)), enAz = Math.ceil(boy / 3 - .001), s = M.a === 'dort' ? Math.max(2, enAz + enAz % 2) : enAz, pw = w / n, ph = h / s, m = M.im[M.tas.k];
@@ -337,7 +344,7 @@ function duvarCiz() {
     const b1 = 1.75 * k.h / olcu().boy, X = k.x + k.w + 34 * px, alt = k.y + k.h; dc.fillStyle = '#fff'; dc.fillRect(X, alt - b1, 2 * px, b1); dc.fillRect(X - 6 * px, alt - b1, 14 * px, 2 * px); dc.fillRect(X - 6 * px, alt - 2 * px, 14 * px, 2 * px);
     dc.font = `${16 * px}px Jost`; dc.fillText('1,75 m', X + 12 * px, alt - b1 / 2);
   }
-  const o = olcu(), say = x => (Math.round(x * 100) / 100).toLocaleString('tr-TR'); M.parca = k.n * k.s; $('#m-parca').textContent = `${M.parca} parça, her biri ${say(o.en / k.n)} × ${say(o.boy / k.s)} m.`; $('#m-m2').textContent = (Math.round(o.en * o.boy * 100) / 100).toLocaleString('tr-TR') + ' m² net';
+  const o = olcu(), say = virgul; M.parca = k.n * k.s; $('#m-parca').textContent = `${M.parca} parça, her biri ${say(o.en / k.n)} × ${say(o.boy / k.s)} m.`; $('#m-m2').textContent = virgul(o.en * o.boy) + ' m² net';
 }
 let tut = null;
 function it(dx, dy) { const k = kesit(); if (!k.m) return; M.x = sinir(M.x - dx * k.q / Math.max(1, k.m.naturalWidth - k.kw), 0, 1); M.y = sinir(M.y - dy * k.q / Math.max(1, k.m.naturalHeight - k.kh), 0, 1); duvarCiz(); }
@@ -345,7 +352,7 @@ duvar.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.pr
 duvar.addEventListener('pointermove', e => { if (!tut) return; it((e.clientX - tut.x) * tut.p * tut.ax, (e.clientY - tut.y) * tut.p * tut.ay); tut.x = e.clientX; tut.y = e.clientY; });
 ['pointerup', 'pointercancel'].forEach(o => duvar.addEventListener(o, () => { tut = null; }));
 duvar.addEventListener('keydown', e => { const y = { ArrowLeft: [30, 0], ArrowRight: [-30, 0], ArrowUp: [0, 30], ArrowDown: [0, -30] }[e.key]; if (y) { e.preventDefault(); it(...y); } });
-['#m-en', '#m-boy'].forEach(i => { $(i).addEventListener('input', duvarCiz); $(i).addEventListener('change', () => { const o = olcu(); $('#m-en').value = o.en; $('#m-boy').value = o.boy; duvarCiz(); }); });
+['#m-en', '#m-boy'].forEach(i => { $(i).addEventListener('input', duvarCiz); $(i).addEventListener('change', () => { const o = olcu(); $('#m-en').value = virgul(o.en); $('#m-boy').value = virgul(o.boy); duvarCiz(); }); });
 $('#m-ekle').addEventListener('click', () => { const o = olcu(); ekle({ id: 'duvar', d: 'marble', m: `${M.tas.ad}, ${AC[M.a]}, ${M.parca} parça, ${o.en.toLocaleString('tr-TR')} × ${o.boy.toLocaleString('tr-TR')} m (${(Math.round(o.en * o.boy * 100) / 100).toLocaleString('tr-TR')} m² net)`, r: `foto/tas-${M.tas.k}.webp`, t: M.tas.k }); masaTas(); });
 
 /* ---------- concept ---------- */
@@ -468,11 +475,22 @@ function takvim() {
   $('#e-ilk').textContent = f >= 0 ? `Örnek takvimde ilk iş: ${tarihYaz(ilk)}, dağıtım şirketi başvurusu.` : 'Örnek takvimde başvuru günü geçti. Başvuru yapılmadıysa takvim yeniden kurulur.';
   takvimOzet = `İskân hedefi ${tarihYaz(hedef)}, örnek takvimde başvuru ${tarihYaz(ilk)}`;
 }
-iskan.addEventListener('input', () => { takvim(); const v = liste.find(x => x.id === 'takvim'); $('#e-ekle').textContent = v && v.m !== takvimOzet ? 'Dosyamdaki takvimi güncelle' : 'Takvimi dosyama ekle'; });
+const yazi = $('#iskan-yazi'), noktali = t => `${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()}`, isoDan = v => { const [y, a, g] = v.split('-').map(Number); return new Date(y, a - 1, g); };
+/* Tarih her tarayıcıda GG.AA.YYYY görünür: yazı kutusu gösterir, gizli tarih alanı yalnız takvim penceresini açar. */
+const yaziTarih = () => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(yazi.value); if (!m) return null; const t = new Date(+m[3], m[2] - 1, +m[1]), k = Math.round((t - bugun) / GUN); return t.getDate() === +m[1] && t.getMonth() === m[2] - 1 && k >= 1 && k <= 1825 ? t : null; };
+yazi.value = noktali(isoDan(iskan.value));
+yazi.addEventListener('input', () => {
+  const r = yazi.value.replace(/\D/g, '').slice(0, 8), v = r.slice(0, 2) + (r.length > 2 ? '.' + r.slice(2, 4) : '') + (r.length > 4 ? '.' + r.slice(4) : '');
+  if (v !== yazi.value) yazi.value = v;
+  const t = yaziTarih(); if (t && iso(t) !== iskan.value) { iskan.value = iso(t); iskan.dispatchEvent(new Event('input')); }
+});
+yazi.addEventListener('change', () => { if (!yaziTarih()) { yazi.value = noktali(isoDan(iskan.value)); bildir('Tarihi GG.AA.YYYY biçiminde, yarından başlayarak beş yıl içinde yazın.'); } });
+$('#iskan-ac').addEventListener('click', () => { try { iskan.showPicker(); } catch (e) { yazi.focus(); } });
+iskan.addEventListener('input', () => { if (document.activeElement !== yazi) yazi.value = noktali(isoDan(iskan.value)); takvim(); const v = liste.find(x => x.id === 'takvim'); $('#e-ekle').textContent = v && v.m !== takvimOzet ? 'Dosyamdaki takvimi güncelle' : 'Takvimi dosyama ekle'; });
 $('#e-ekle').addEventListener('click', () => { ekle({ id: 'takvim', d: 'energy', m: takvimOzet, r: 'foto/cati-apartman.webp' }); $('#e-ekle').textContent = 'Takvimi dosyama ekle'; });
 takvim();
 const KIM = [
-  ['cati-yapim', 'Ruhsat dosyasındaki enerji hesabından iskân gününe kadar hangi adımın ne zaman başlayacağını tek takvimde görürsünüz.', ['Yeni bina enerji dosyası', 'Çatı güneş sistemi', 'İzin ve teşvik dosyası']],
+  ['cati-yapim', 'Ruhsat dosyasındaki enerji hesabından iskân gününe kadar hangi adımın ne zaman başlayacağını tek takvimde görürsünüz.', ['Yeni bina enerji dosyası', 'Çatı güneş sistemi', 'İzin dosyası']],
   ['cati-isletme', 'Çatınızın üretimini kendi tüketiminize göre planlarız. İzni, kurulumu ve izlemeyi birlikte yürütürüz.', ['Sanayi çatısı', 'Batarya', 'Bakım ve izleme']],
   ['cati-site', 'Evinizin ya da sitenizin ihtiyacına bakarız. Çatı uygun değilse bunu da açıkça söyleriz.', ['Çatı güneş sistemi', 'Şarj ünitesi', 'Bakım ve izleme']]];
 const KIM_ALT = ['Yapım hâlindeki binanın çatısına güneş paneli kurulumu', 'İşletme çatısında güneş panelleri', 'Site çatılarında güneş panelleri'];

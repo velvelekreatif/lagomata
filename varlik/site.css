@@ -57,8 +57,8 @@ body[data-dunya=projects]{--vurgu:var(--mavi)}body[data-dunya=marble]{--vurgu:#1
 .lag{position:absolute;left:0;top:0;line-height:.7;letter-spacing:-.015em;font-weight:500;white-space:nowrap}
 .o{position:absolute;left:1.9545em;top:-.0128em;width:.7275em;height:.7275em;border-radius:50%;overflow:hidden;box-shadow:0 0 0 .018em #fff;background:#fff;transition:box-shadow .5s var(--yumusak)}
 .o:hover{box-shadow:0 0 0 .034em #fff}
-.o img{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;clip-path:circle(0);transition:clip-path 0s .9s;z-index:0}
-.o img.acik{clip-path:circle(75%);transition:clip-path .9s var(--yay);z-index:2}.o img.onceki{clip-path:circle(75%);z-index:1}
+.o img{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;clip-path:circle(0);transition:clip-path 0s .45s;z-index:0}
+.o img.acik{clip-path:circle(75%);transition:clip-path .42s cubic-bezier(.15,.75,.25,1);z-index:2}.o img.onceki{clip-path:circle(75%);z-index:1}
 .o:focus-visible{outline-offset:.04em}
 .gir{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-size:clamp(20px,2vw,40px);font-weight:500;opacity:0;background:rgba(33,35,46,.42);transition:opacity .3s}.o:hover .gir,.o:focus-visible .gir{opacity:1}
 .ekler{position:absolute;left:2.79em;top:0;height:.7em;display:flex;flex-direction:column;justify-content:space-between}
@@ -193,7 +193,7 @@ body[data-dunya=projects]{--vurgu:var(--mavi)}body[data-dunya=marble]{--vurgu:#1
 .e-daire{position:absolute;right:-10vw;top:50%;width:min(62vw,112vh);aspect-ratio:1;border-radius:50%;overflow:hidden;translate:0 -50%}.e-daire img{width:100%;height:100%;object-fit:cover;object-position:52% 50%}
 .e-giris-yazi{transition:opacity .5s,transform .7s var(--yumusak)}body.bekle .e-giris-yazi{opacity:0;transform:translateY(24px)}body.bekle .e-daire{visibility:hidden}
 .e-giris-yazi{position:relative;width:47vw;padding:40px 0 clamp(36px,4vw,76px) var(--kenar)}.e-giris h1{font-size:clamp(44px,5.15vw,106px)}
-.e-tarih{display:block;margin-top:2em;font-weight:500}.e-tarih input{display:block;margin-top:.35em;border:0;background:var(--koyu);color:#fff;color-scheme:dark;font-size:clamp(24px,2.2vw,44px);font-weight:500;padding:.5em .8em;border-radius:99px;width:min(100%,11.5em)}
+.e-tarih{display:block;margin-top:2em;font-weight:500}.e-tarih label{display:block}.e-tarih-kap{position:relative;display:flex;align-items:center;margin-top:.35em;background:var(--koyu);color:#fff;font-size:clamp(24px,2.2vw,44px);font-weight:500;border-radius:99px;width:min(100%,11.5em)}.e-tarih-kap input[type=text]{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:.5em 0 .5em .8em;border-radius:99px}.e-tarih-kap input[type=text]::placeholder{color:rgba(255,255,255,.6)}.e-tarih-kap button{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;margin-right:.25em;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.e-tarih-kap button:hover{background:rgba(255,255,255,.14)}.e-tarih-kap svg{width:.72em;height:.72em}.e-tarih-kap input[type=date]{position:absolute;left:0;bottom:0;width:100%;height:1px;padding:0;border:0;opacity:0;pointer-events:none;color-scheme:dark}
 .e-takvim{background:var(--koyu);color:#fff;padding:clamp(26px,7svh,130px) var(--kenar) clamp(16px,4svh,80px)}
 .e-kala{display:flex;align-items:flex-end;gap:clamp(24px,3vw,60px);flex-wrap:wrap}.e-kala b{font-size:clamp(120px,min(23vw,36svh),460px);line-height:.72;font-weight:500;letter-spacing:-.05em;color:var(--sari);font-variant-numeric:tabular-nums}.e-kala span{font-size:clamp(24px,2.6vw,52px);line-height:1.1;letter-spacing:-.02em;max-width:13em}
 .e-takvim ol{display:grid;grid-template-columns:repeat(6,1fr);margin:clamp(34px,8svh,130px) 0 clamp(24px,5svh,80px);position:relative}
@@ -289,6 +289,8 @@ details summary{cursor:pointer;padding:8px 0;text-decoration:underline;text-unde
 /* plan metni sabit */
 .c-plan li>div{position:sticky;top:38svh;padding-bottom:90px}
 @media (max-width:900px){.c-plan li{min-height:46svh!important}.c-plan li>div{top:calc(var(--ps,50svh) + 14px);padding-bottom:44px}.c-plan ol{padding-top:14px!important;padding-bottom:4svh!important}}
+/* telefonda plan kutusu yapışkan değil: hizmet başlıkları ve metinleri planın altında akar, hiçbiri kesilmez */
+@media (max-width:760px){.c-plan-sol{position:relative;top:auto}.c-plan ol{padding:30px var(--kenar) 36px!important}.c-plan li{min-height:0!important;padding-bottom:30px}.c-plan li>div{position:static;padding-bottom:0}}
 @media (max-width:760px) and (max-height:700px){.c-plan li h3{font-size:24px;margin-bottom:.15em}.c-plan li p{font-size:16px;line-height:1.35}.c-plan-sol>p{font-size:15px}.c-plan li .el{margin-top:.2em}.plan-kap{width:86%;margin:auto}}
 /* v3 ikinci göz */
 .gir{background:rgba(24,30,38,.6);text-shadow:0 1px 14px rgba(0,0,0,.45)}
