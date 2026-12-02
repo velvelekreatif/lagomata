@@ -22,7 +22,7 @@ const sinir = (v, a, b) => Math.min(b, Math.max(a, v));
 const yay = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 const D = {
-  projects: { ad: 'Lagomata Projects', kapi: 'kare/ev/100.webp', tanim: 'Konut, çizgiden anahtara.' },
+  projects: { ad: 'Lagomata Projects', kapi: 'kare/ev/100.webp', tanim: 'Konut, arsadan teslime.' },
   marble: { ad: 'Lagomarble', kapi: 'foto/kapi-marble.webp', tanim: 'Mermer taahhüt ve butik taş ürünleri.' },
   concept: { ad: 'Lago Concept', kapi: 'foto/mekan-kafe.webp', tanim: 'Kafe, restoran, ofis ve ev için iç mimari.' },
   energy: { ad: 'Lagom Energy', kapi: 'foto/cati-apartman.webp', tanim: 'Çatıların kendi enerjisi.' }
@@ -342,7 +342,7 @@ function duvarCiz() {
   const bosluk = (duvar.width - k.w) / 2, px = duvar.width / duvar.clientWidth;
   if (bosluk > 110 * px) { /* dar duvarda insan boyu ölçek çizgisi */
     const b1 = 1.75 * k.h / olcu().boy, X = k.x + k.w + 34 * px, alt = k.y + k.h; dc.fillStyle = '#fff'; dc.fillRect(X, alt - b1, 2 * px, b1); dc.fillRect(X - 6 * px, alt - b1, 14 * px, 2 * px); dc.fillRect(X - 6 * px, alt - 2 * px, 14 * px, 2 * px);
-    dc.font = `${16 * px}px Jost`; dc.fillText('1,75 m', X + 12 * px, alt - b1 / 2);
+    dc.font = `${16 * px}px Jost`; dc.fillText('1,75 m', X + 12 * px, alt - b1 / 2); dc.font = `${13 * px}px Jost`; dc.fillText('insan', X + 12 * px, alt - b1 / 2 + 18 * px); dc.fillText('boyu', X + 12 * px, alt - b1 / 2 + 34 * px);
   }
   const o = olcu(), say = virgul; M.parca = k.n * k.s; $('#m-parca').textContent = `${M.parca} parça, her biri ${say(o.en / k.n)} × ${say(o.boy / k.s)} m.`; $('#m-m2').textContent = virgul(o.en * o.boy) + ' m² net';
 }
