@@ -22,7 +22,7 @@ SAYFA = {
         gorsel='foto/villa-aksam.webp', gorsel_alt='Akşam ışığında villa', son='Arsanızı konuşalım.'),
     'marble': dict(yol='/marble/', baslik='Lagomarble · Mermer taahhüt ve taş masa | Lagomata',
         aciklama='Müteahhit ve mimarlar için mermer taahhüt; yemek ve toplantı masası gibi butik taş ürünleri. Plakanızı kesilmeden önce ekranda deneyin.',
-        gorsel='foto/kapi-marble.webp', gorsel_alt='Damarlı mermer plaka', son='Damarını siz seçin.'),
+        gorsel='foto/kapi-marble.webp', gorsel_alt='Damarlı mermer plaka', son='Taşınızı siz seçin.', ek='Kurtköy fabrikamıza davetlisiniz; plakanızı yerinde görün.'),
     'concept': dict(yol='/concept/', baslik='Lago Concept · İç mimari | Lagomata',
         aciklama='Kafe, restoran, ofis, ev ve villa için iç mimari: konsept, yerleşim, 3B görselleştirme, malzeme, aydınlatma ve özel mobilya.',
         gorsel='foto/mekan-kafe.webp', gorsel_alt='Sarkıt lambalı kafe iç mekânı', son='Mekânınızı anlatın.'),
@@ -147,7 +147,7 @@ def sayfa(k):
         'baslik': html.escape(s['baslik']), 'aciklama': html.escape(s['aciklama']), 'url': SITE + s['yol'], 'ad': k,
         'gorsel_alt': html.escape(s['gorsel_alt']), 'surum': SURUM, 'bas_ek': YONLENDIR if k == 'ana' else '',
         'sag': SAG, 'icerik': dunya[k], 'sablonlar': sablonlar,
-        'son_ust': f'<div class="son-ust"><h2 id="son-soz">{s["son"]}</h2><div class="son-dugmeler"><button class="dugme" type="button" data-dosya-ac="kesif">Keşif iste</button>' + ilet('<a class="dugme cizgi" href="{{tel_uri}}">{{ikon_tel}}Ara</a><a class="dugme cizgi" href="{{wa}}" target="_blank" rel="noopener">{{ikon_wa}}WhatsApp</a></div></div>'),
+        'son_ust': f'<div class="son-ust"><div class="son-bas"><h2 id="son-soz">{s["son"]}</h2><p class="son-ek" id="son-ek"{'' if s.get('ek') else ' hidden'}>{s.get('ek', '')}</p></div><div class="son-dugmeler"><button class="dugme" type="button" data-dosya-ac="kesif">Keşif iste</button>' + ilet('<a class="dugme cizgi son-ilet" href="{{tel_uri}}">{{ikon_tel}}Ara</a><a class="dugme cizgi son-ilet" href="{{wa}}" target="_blank" rel="noopener">{{ikon_wa}}WhatsApp</a></div></div>'),
         'govde_son': parca,
     }
     return re.sub(r'\{\{(\w+)\}\}', lambda m: deger[m.group(1)], sablon)

@@ -605,3 +605,8 @@ body[data-dunya=concept] .son .imza img{width:92px}
   .son-alt .imza{align-self:flex-end}
   body[data-dunya=concept] .son .imza img{width:84px}
 }
+
+/* 03.12: ana sayfada telefon ve WhatsApp görünmez (patron kararı); Lagomarble kapanışında alt cümle */
+body[data-dunya=ana] .sag .ara,body[data-dunya=ana] .sag .wa,body[data-dunya=ana] .son-ilet,body[data-dunya=ana] .kesif-hizli{display:none}
+.son-ek{font-size:clamp(17px,1.4vw,24px);line-height:1.4;margin-top:.8em;max-width:28em;text-wrap:pretty}
+#cumle-ekle{margin-top:1.2em}

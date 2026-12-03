@@ -98,7 +98,8 @@ function sahneKutu(k) { /* açılan sayfanın ilk sahnesi, üst şeritlerin alt�
   return k === 'projects' ? kapla(r, .5, .42) : kapla(r);
 }
 const ustBosluk = k => k === 'energy' ? 0 : ['--grup', '--bas'].reduce((s, n) => s + parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)), 0);
-const SON = { ana: 'Projeniz tek dosyada dursun.', projects: 'Arsanızı konuşalım.', marble: 'Damarını siz seçin.', concept: 'Mekânınızı anlatın.', energy: 'Çatınıza birlikte bakalım.', hakkimizda: 'Tanışalım.' };
+const SON = { ana: 'Projeniz tek dosyada dursun.', projects: 'Arsanızı konuşalım.', marble: 'Taşınızı siz seçin.', concept: 'Mekânınızı anlatın.', energy: 'Çatınıza birlikte bakalım.', hakkimizda: 'Tanışalım.' };
+const SON_EK = { marble: 'Kurtköy fabrikamıza davetlisiniz; plakanızı yerinde görün.' };
 const ZEMIN = { projects: '#FFFFFF', marble: '#EDEFEE', concept: '#EFEBE6', energy: '#FFCF1F' };
 const tamEkran = p => ({ x: p.x, y: p.y, r: Math.hypot(Math.max(p.x, innerWidth - p.x), Math.max(p.y, innerHeight - p.y)) + 4 });
 async function resimHazir(yol) { pResim.src = V + sec(yol); try { await Promise.race([pResim.decode(), new Promise(r => setTimeout(r, 900))]); } catch (e) { /* görsel gelmezse geçiş yine sürer */ } boyut = { w: pResim.naturalWidth || 16, h: pResim.naturalHeight || 9 }; pResim.style.width = boyut.w + 'px'; pResim.style.height = boyut.h + 'px'; }
@@ -108,6 +109,7 @@ function degistir(k) {
   govde.dataset.dunya = k; simdi = k;
   const m = META[k]; if (m) { document.title = m.baslik; const koy = (s, a, v) => { const e = $(s); if (e) e.setAttribute(a, v); }; koy('meta[name=description]', 'content', m.aciklama); koy('link[rel=canonical]', 'href', m.url); koy('meta[property="og:url"]', 'content', m.url); koy('meta[property="og:title"]', 'content', m.baslik); koy('meta[property="og:description"]', 'content', m.aciklama); koy('meta[property="og:image"]', 'content', m.gorsel); }
   $('#son-soz').textContent = SON[k];
+  { const e = $('#son-ek'); if (e) { e.textContent = SON_EK[k] || ''; e.hidden = !SON_EK[k]; } }
   $$('.gecis a').forEach(a => a.dataset.git === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   scrollTo(0, 0); filmler(); kaydir();
 }
