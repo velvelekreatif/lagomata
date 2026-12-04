@@ -216,7 +216,7 @@ function gosterUygula(k, hemen) {
   if (k !== secili || hemen) {
     $$('.o img').forEach(i => { i.classList.toggle('onceki', i.dataset.k === secili && k !== secili); i.classList.toggle('acik', i.dataset.k === k); });
   }
-  secili = k; $('#o').href = YOL[k]; $('#o').setAttribute('aria-label', D[k].ad + ' sitesine gir');
+  secili = k; $('#o').href = YOL[k]; $('#o').setAttribute('aria-label', D[k].ad + ' sayfasını keşfet');
   $$('.ekler a').forEach(a => a.classList.toggle('acik', a.dataset.ek === k)); $('#tanim').innerHTML = `<b>${D[k].ad}</b>${D[k].tanim}`;
 }
 $$('.ekler a').forEach(a => { const f = () => { elde = true; goster(a.dataset.ek); }; a.parentElement.addEventListener('pointerenter', f); a.addEventListener('focus', f); });
